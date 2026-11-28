@@ -85,7 +85,9 @@ def test_lm_build_leaves_the_default_partition_alone(neo4j_driver, tmp_path):
         after = _candidate_flows(neo4j_driver, default_sid)
         assert after == before, f"default partition now has {after} CandidateFlows, expected {before}"
         assert lm_sid != default_sid
-        assert _candidate_flows(neo4j_driver, lm_sid) > before
+        # The lm partition is built and kept apart. Its flow COUNT is not compared with the default
+        # one: since the 2026-10-28 sink rules both profiles give NodeGoat the same number of flows.
+        assert _candidate_flows(neo4j_driver, lm_sid) > 0
     finally:
         with neo4j_driver.session(database=config.NEO4J_DATABASE) as s:
             for sid in set(made):     # ids derived from this test's own tmp path, nothing else

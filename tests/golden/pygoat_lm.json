@@ -9678,907 +9678,331 @@
 ],
 "candidate_flows": [
 [
-"challenge/management/commands/populate_challenge.py:11",
-"prototype_pollution",
-251,
-[
-"challenge/management/commands/populate_challenge.py:11:filename = \"challenge/challenge.json\""
-]
-],
-[
 "challenge/management/commands/populate_challenge.py:12",
-"prototype_pollution",
-252,
-[
-"challenge/management/commands/populate_challenge.py:12:enter_tmp1 = manager_tmp0.__enter__"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:12",
-"prototype_pollution",
-253,
-[
-"challenge/management/commands/populate_challenge.py:12:exit_tmp2 = manager_tmp0.__exit__"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:12",
-"prototype_pollution",
-254,
-[
-"challenge/management/commands/populate_challenge.py:12:f = value_tmp3"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:12",
-"prototype_pollution",
-255,
+"path",
+70,
 [
 "challenge/management/commands/populate_challenge.py:12:manager_tmp0 = open(filename, \"r\")"
 ]
 ],
 [
 "challenge/management/commands/populate_challenge.py:12",
-"prototype_pollution",
-256,
+"path",
+71,
 [
-"challenge/management/commands/populate_challenge.py:12:value_tmp3 = enter_tmp1()"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:13",
-"prototype_pollution",
-257,
-[
-"challenge/management/commands/populate_challenge.py:13:data = json.load(f)"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:14",
-"prototype_pollution",
-258,
-[
-"challenge/management/commands/populate_challenge.py:14:challenge = tmp6.__next__()"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:14",
-"prototype_pollution",
-259,
-[
-"challenge/management/commands/populate_challenge.py:14:tmp6 = data.__iter__()"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:16",
-"prototype_pollution",
-260,
-[
-"challenge/management/commands/populate_challenge.py:16:tmp4 = tmp5 = Challenge.objects\nChallenge.objects.create(**challenge)"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:16",
-"prototype_pollution",
-261,
-[
-"challenge/management/commands/populate_challenge.py:16:tmp5 = Challenge.objects"
-]
-],
-[
-"challenge/management/commands/populate_challenge.py:20",
-"prototype_pollution",
-262,
-[
-"challenge/management/commands/populate_challenge.py:20:tmp7 = \"File not found: {}\""
+"challenge/management/commands/populate_challenge.py:12:open(filename, \"r\")"
 ]
 ],
 [
 "challenge/management/commands/populate_challenges.py:14",
-"prototype_pollution",
-263,
+"path",
+72,
 [
 "challenge/management/commands/populate_challenges.py:14:file_path = tmp0 = os.path\nos.path.join('challenge', 'challenge.json')"
 ]
 ],
 [
 "challenge/management/commands/populate_challenges.py:14",
-"prototype_pollution",
-264,
+"path",
+73,
 [
-"challenge/management/commands/populate_challenges.py:14:tmp0 = os.path"
+"challenge/management/commands/populate_challenges.py:14:os.path.join('challenge', 'challenge.json')"
 ]
 ],
 [
 "challenge/management/commands/populate_challenges.py:17",
-"prototype_pollution",
-265,
-[
-"challenge/management/commands/populate_challenges.py:17:enter_tmp2 = manager_tmp1.__enter__"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:17",
-"prototype_pollution",
-266,
-[
-"challenge/management/commands/populate_challenges.py:17:exit_tmp3 = manager_tmp1.__exit__"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:17",
-"prototype_pollution",
-267,
-[
-"challenge/management/commands/populate_challenges.py:17:json_file = value_tmp4"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:17",
-"prototype_pollution",
-268,
+"path",
+74,
 [
 "challenge/management/commands/populate_challenges.py:17:manager_tmp1 = open(file_path, 'r')"
 ]
 ],
 [
 "challenge/management/commands/populate_challenges.py:17",
-"prototype_pollution",
-269,
+"path",
+75,
 [
-"challenge/management/commands/populate_challenges.py:17:value_tmp4 = enter_tmp2()"
+"challenge/management/commands/populate_challenges.py:17:open(file_path, 'r')"
 ]
 ],
 [
-"challenge/management/commands/populate_challenges.py:18",
-"prototype_pollution",
-270,
+"challenge/views.py:14",
+"redirect",
+98,
 [
-"challenge/management/commands/populate_challenges.py:18:challenges_data = json.load(json_file)"
+"challenge/views.py:14:redirect('login')"
 ]
 ],
 [
-"challenge/management/commands/populate_challenges.py:20",
-"prototype_pollution",
-271,
+"challenge/views.py:30",
+"redirect",
+105,
 [
-"challenge/management/commands/populate_challenges.py:20:tmp6 = self.stderr"
+"challenge/views.py:30:redirect('login')"
 ]
 ],
 [
-"challenge/management/commands/populate_challenges.py:20",
-"prototype_pollution",
-272,
+"challenge/views.py:50",
+"code_exec",
+5,
 [
-"challenge/management/commands/populate_challenges.py:20:tmp5 = self.style"
+"challenge/views.py:50:subprocess.Popen(command.split(\" \"), stdout = subprocess.PIPE)"
 ]
 ],
 [
-"challenge/management/commands/populate_challenges.py:23",
-"prototype_pollution",
-273,
+"challenge/views.py:50",
+"path",
+76,
 [
-"challenge/management/commands/populate_challenges.py:23:tmp8 = self.stderr"
+"challenge/views.py:50:process = subprocess.Popen(command.split(\" \"), stdout = subprocess.PIPE)"
 ]
 ],
 [
-"challenge/management/commands/populate_challenges.py:23",
-"prototype_pollution",
-274,
+"challenge/views.py:70",
+"redirect",
+106,
 [
-"challenge/management/commands/populate_challenges.py:23:tmp7 = self.style"
+"challenge/views.py:70:redirect('login')"
 ]
 ],
 [
-"challenge/management/commands/populate_challenges.py:26",
-"prototype_pollution",
-275,
+"challenge/views.py:81",
+"code_exec",
+6,
 [
-"challenge/management/commands/populate_challenges.py:26:item = tmp15.__next__()"
+"challenge/views.py:81:subprocess.Popen(command.split(\" \"), stdout = subprocess.PIPE)"
 ]
 ],
 [
-"challenge/management/commands/populate_challenges.py:26",
-"prototype_pollution",
-276,
+"challenge/views.py:81",
+"path",
+77,
 [
-"challenge/management/commands/populate_challenges.py:26:tmp15 = challenges_data.__iter__()"
+"challenge/views.py:81:process = subprocess.Popen(command.split(\" \"), stdout = subprocess.PIPE)"
 ]
 ],
 [
-"challenge/management/commands/populate_challenges.py:27",
-"prototype_pollution",
-277,
-[
-"challenge/management/commands/populate_challenges.py:27:challenge = tmp11[0]"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:27",
-"prototype_pollution",
-278,
-[
-"challenge/management/commands/populate_challenges.py:27:created = tmp11[1]"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:27",
-"prototype_pollution",
-279,
-[
-"challenge/management/commands/populate_challenges.py:27:tmp11 = tmp10 = Challenge.objects\nChallenge.objects.get_or_create(name = item.get(\"name\"), defaults = {\"description\":item.get(\"description\", \"\"), \"docker_image\":item.get(\"docker_image\", \"\"), \"docker_port\":item.get(\"docker_port\", 0), \"start_port\":item.get(\"start_port\", 0), \"end_port\":item.get(\"end_port\", 0), \"flag\":item.get(\"flag\", \"\"), \"point\":item.get(\"point\", 0)})"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:27",
-"prototype_pollution",
-280,
-[
-"challenge/management/commands/populate_challenges.py:27:tmp10 = Challenge.objects"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:29",
-"prototype_pollution",
-281,
-[
-"challenge/management/commands/populate_challenges.py:29:tmp9 = {}"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:29",
-"prototype_pollution",
-282,
-[
-"challenge/management/commands/populate_challenges.py:29:tmp9[\"description\"] = item.get(\"description\", \"\")"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:29",
-"prototype_pollution",
-283,
-[
-"challenge/management/commands/populate_challenges.py:29:tmp9[\"docker_image\"] = item.get(\"docker_image\", \"\")"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:29",
-"prototype_pollution",
-284,
-[
-"challenge/management/commands/populate_challenges.py:29:tmp9[\"docker_port\"] = item.get(\"docker_port\", 0)"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:29",
-"prototype_pollution",
-285,
-[
-"challenge/management/commands/populate_challenges.py:29:tmp9[\"end_port\"] = item.get(\"end_port\", 0)"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:29",
-"prototype_pollution",
-286,
-[
-"challenge/management/commands/populate_challenges.py:29:tmp9[\"flag\"] = item.get(\"flag\", \"\")"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:29",
-"prototype_pollution",
-287,
-[
-"challenge/management/commands/populate_challenges.py:29:tmp9[\"point\"] = item.get(\"point\", 0)"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:29",
-"prototype_pollution",
-288,
-[
-"challenge/management/commands/populate_challenges.py:29:tmp9[\"start_port\"] = item.get(\"start_port\", 0)"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:40",
-"prototype_pollution",
-289,
-[
-"challenge/management/commands/populate_challenges.py:40:tmp13 = self.stdout"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:40",
-"prototype_pollution",
-290,
-[
-"challenge/management/commands/populate_challenges.py:40:tmp12 = self.style"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:42",
-"prototype_pollution",
-291,
-[
-"challenge/management/commands/populate_challenges.py:42:tmp14 = self.stdout"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:44",
-"prototype_pollution",
-292,
-[
-"challenge/management/commands/populate_challenges.py:44:tmp17 = self.stdout"
-]
-],
-[
-"challenge/management/commands/populate_challenges.py:44",
-"prototype_pollution",
-293,
-[
-"challenge/management/commands/populate_challenges.py:44:tmp16 = self.style"
-]
-],
-[
-"challenge/models.py:27",
-"prototype_pollution",
-294,
-[
-"challenge/models.py:27:tmp0 = self.flag"
-]
-],
-[
-"challenge/models.py:28",
-"prototype_pollution",
-295,
-[
-"challenge/models.py:28:self.flag = \"hashed_\" + tmp1 = hashlib.sha256(self.flag.encode('utf-8'))\nhashlib.sha256(self.flag.encode('utf-8')).hexdigest()"
-]
-],
-[
-"challenge/models.py:28",
-"prototype_pollution",
-296,
-[
-"challenge/models.py:28:tmp1 = hashlib.sha256(self.flag.encode('utf-8'))"
-]
-],
-[
-"challenge/models.py:28",
-"prototype_pollution",
-297,
-[
-"challenge/models.py:28:tmp2 = self.flag"
-]
-],
-[
-"challenge/models.py:29",
-"prototype_pollution",
-298,
-[
-"challenge/models.py:29:tmp3 = super(Challenge, self)"
-]
-],
-[
-"challenge/utility.py:4",
-"prototype_pollution",
-299,
-[
-"challenge/utility.py:4:port = tmp4.__next__()"
-]
-],
-[
-"challenge/views.py:17",
-"prototype_pollution",
-20,
-[
-"challenge/views.py:17:chal = tmp0 = Challenge.objects\nChallenge.objects.get(name = challenge)"
-]
-],
-[
-"challenge/views.py:17",
-"prototype_pollution",
-21,
-[
-"challenge/views.py:17:tmp0 = Challenge.objects"
-]
-],
-[
-"challenge/views.py:22",
-"prototype_pollution",
-22,
-[
-"challenge/views.py:22:user_chal = tmp1 = UserChallenge.objects\nUserChallenge.objects.get(user = request.user, challenge = chal)"
-]
-],
-[
-"challenge/views.py:22",
-"prototype_pollution",
-23,
-[
-"challenge/views.py:22:tmp1 = UserChallenge.objects"
-]
-],
-[
-"challenge/views.py:23",
-"prototype_pollution",
-24,
-[
-"challenge/views.py:23:tmp2 = {}"
-]
-],
-[
-"challenge/views.py:23",
-"prototype_pollution",
-25,
-[
-"challenge/views.py:23:tmp2['chal'] = chal"
-]
-],
-[
-"challenge/views.py:23",
-"prototype_pollution",
+"dockerized_labs/broken_auth_lab/app.py:100",
+"template",
 26,
 [
-"challenge/views.py:23:tmp2['user_chal'] = user_chal"
+"dockerized_labs/broken_auth_lab/app.py:100:render_template('reset.html', token = token)"
 ]
 ],
 [
-"challenge/views.py:25",
-"prototype_pollution",
-27,
+"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:138",
+"redirect",
+109,
 [
-"challenge/views.py:25:tmp3 = {}"
+"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:138:redirect('index')"
 ]
 ],
 [
-"challenge/views.py:25",
-"prototype_pollution",
-28,
+"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:30",
+"redirect",
+107,
 [
-"challenge/views.py:25:tmp3['chal'] = chal"
+"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:30:redirect('profile')"
 ]
 ],
 [
-"challenge/views.py:25",
-"prototype_pollution",
-29,
+"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:62",
+"redirect",
+108,
 [
-"challenge/views.py:25:tmp3['user_chal'] = None"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101",
-"prototype_pollution",
-51,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101:tmp14 = {}"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101",
-"prototype_pollution",
-56,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101:data = tmp14 = {}\ntmp14['username'] = request.user.username\ntmp14['credit_card'] = user_data.credit_card\ntmp14['ssn'] = user_data.ssn\ntmp14['api_key'] = user_data.api_key\ntmp14"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101",
-"prototype_pollution",
-57,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101:tmp14['api_key'] = user_data.api_key"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101",
-"prototype_pollution",
-58,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101:tmp14['credit_card'] = user_data.credit_card"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101",
-"prototype_pollution",
-59,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101:tmp14['ssn'] = user_data.ssn"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101",
-"prototype_pollution",
-60,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:101:tmp14['username'] = request.user.username"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:91",
-"prototype_pollution",
-52,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:91:user_data = tmp12 = UserData.objects\nUserData.objects.get(user = request.user)"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:91",
-"prototype_pollution",
-53,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:91:tmp12 = UserData.objects"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:94",
-"prototype_pollution",
-54,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:94:user_data = tmp13 = UserData.objects\nUserData.objects.create(user = request.user, credit_card = '4111111111111111', ssn = '123456789', api_key = generate_api_key())"
-]
-],
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:94",
-"prototype_pollution",
-55,
-[
-"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:94:tmp13 = UserData.objects"
-]
-],
-[
-"introduction/apis.py:128",
-"prototype_pollution",
-63,
-[
-"introduction/apis.py:128:tmp31 = {}"
-]
-],
-[
-"introduction/apis.py:128",
-"prototype_pollution",
-64,
-[
-"introduction/apis.py:128:tmp31[\"message\"] = \"method not allowed\""
-]
-],
-[
-"introduction/apis.py:130",
-"prototype_pollution",
-65,
-[
-"introduction/apis.py:130:code = tmp32 = request.POST\nrequest.POST.get('code')"
-]
-],
-[
-"introduction/apis.py:130",
-"prototype_pollution",
-66,
-[
-"introduction/apis.py:130:tmp32 = request.POST"
-]
-],
-[
-"introduction/apis.py:131",
-"prototype_pollution",
-61,
-[
-"introduction/apis.py:131:dirname = tmp33 = os.path\nos.path.dirname(__file__)"
-]
-],
-[
-"introduction/apis.py:131",
-"prototype_pollution",
-67,
-[
-"introduction/apis.py:131:tmp33 = os.path"
+"dockerized_labs/sensitive_data_exposure/dataexposure/views.py:62:redirect('login')"
 ]
 ],
 [
 "introduction/apis.py:132",
-"prototype_pollution",
-68,
+"path",
+51,
+[
+"introduction/apis.py:132:os.path.join(dirname, \"playground/A6/utility.py\")"
+]
+],
+[
+"introduction/apis.py:132",
+"path",
+61,
 [
 "introduction/apis.py:132:filename = tmp34 = os.path\nos.path.join(dirname, \"playground/A6/utility.py\")"
 ]
 ],
 [
-"introduction/apis.py:132",
-"prototype_pollution",
-69,
+"introduction/apis.py:133",
+"path",
+52,
 [
-"introduction/apis.py:132:tmp34 = os.path"
+"introduction/apis.py:133:open(filename, \"w\")"
 ]
 ],
 [
 "introduction/apis.py:133",
-"prototype_pollution",
-70,
+"path",
+62,
 [
 "introduction/apis.py:133:f = open(filename, \"w\")"
 ]
 ],
 [
-"introduction/apis.py:137",
-"prototype_pollution",
-62,
+"introduction/apis.py:67",
+"path",
+53,
 [
-"introduction/apis.py:137:tmp35 = {}"
-]
-],
-[
-"introduction/apis.py:137",
-"prototype_pollution",
-71,
-[
-"introduction/apis.py:137:tmp35[\"message\"] = \"missing code\""
-]
-],
-[
-"introduction/apis.py:138",
-"prototype_pollution",
-72,
-[
-"introduction/apis.py:138:tmp36 = {}"
-]
-],
-[
-"introduction/apis.py:138",
-"prototype_pollution",
-73,
-[
-"introduction/apis.py:138:tmp36[\"message\"] = \"success\""
-]
-],
-[
-"introduction/apis.py:63",
-"prototype_pollution",
-126,
-[
-"introduction/apis.py:63:tmp14 = request.POST"
-]
-],
-[
-"introduction/apis.py:63",
-"prototype_pollution",
-129,
-[
-"introduction/apis.py:63:csrf_token = tmp14 = request.POST\nrequest.POST.get(\"csrfmiddlewaretoken\")"
-]
-],
-[
-"introduction/apis.py:64",
-"prototype_pollution",
-127,
-[
-"introduction/apis.py:64:tmp15 = request.POST"
-]
-],
-[
-"introduction/apis.py:64",
-"prototype_pollution",
-130,
-[
-"introduction/apis.py:64:log_code = tmp15 = request.POST\nrequest.POST.get('log_code')"
-]
-],
-[
-"introduction/apis.py:65",
-"prototype_pollution",
-131,
-[
-"introduction/apis.py:65:api_code = tmp16 = request.POST\nrequest.POST.get('api_code')"
-]
-],
-[
-"introduction/apis.py:65",
-"prototype_pollution",
-132,
-[
-"introduction/apis.py:65:tmp16 = request.POST"
-]
-],
-[
-"introduction/apis.py:66",
-"prototype_pollution",
-133,
-[
-"introduction/apis.py:66:dirname = tmp17 = os.path\nos.path.dirname(__file__)"
-]
-],
-[
-"introduction/apis.py:66",
-"prototype_pollution",
-134,
-[
-"introduction/apis.py:66:tmp17 = os.path"
+"introduction/apis.py:67:os.path.join(dirname, \"playground/A9/main.py\")"
 ]
 ],
 [
 "introduction/apis.py:67",
-"prototype_pollution",
-135,
+"path",
+65,
 [
 "introduction/apis.py:67:log_filename = tmp18 = os.path\nos.path.join(dirname, \"playground/A9/main.py\")"
 ]
 ],
 [
-"introduction/apis.py:67",
-"prototype_pollution",
-136,
+"introduction/apis.py:68",
+"path",
+54,
 [
-"introduction/apis.py:67:tmp18 = os.path"
+"introduction/apis.py:68:os.path.join(dirname, \"playground/A9/api.py\")"
 ]
 ],
 [
 "introduction/apis.py:68",
-"prototype_pollution",
-137,
+"path",
+66,
 [
 "introduction/apis.py:68:api_filename = tmp19 = os.path\nos.path.join(dirname, \"playground/A9/api.py\")"
 ]
 ],
 [
-"introduction/apis.py:68",
-"prototype_pollution",
-138,
+"introduction/apis.py:69",
+"path",
+56,
 [
-"introduction/apis.py:68:tmp19 = os.path"
+"introduction/apis.py:69:open(log_filename, \"w\")"
 ]
 ],
 [
 "introduction/apis.py:69",
-"prototype_pollution",
-139,
+"path",
+67,
 [
 "introduction/apis.py:69:f = open(log_filename, \"w\")"
 ]
 ],
 [
 "introduction/apis.py:72",
-"prototype_pollution",
-140,
+"path",
+57,
+[
+"introduction/apis.py:72:open(api_filename, \"w\")"
+]
+],
+[
+"introduction/apis.py:72",
+"path",
+68,
 [
 "introduction/apis.py:72:f = open(api_filename, \"w\")"
 ]
 ],
 [
 "introduction/apis.py:76",
-"prototype_pollution",
-141,
+"path",
+58,
+[
+"introduction/apis.py:76:open('test.log', 'w')"
+]
+],
+[
+"introduction/apis.py:76",
+"path",
+69,
 [
 "introduction/apis.py:76:f = open('test.log', 'w')"
 ]
 ],
 [
-"introduction/apis.py:79",
-"prototype_pollution",
-142,
+"introduction/apis.py:85",
+"path",
+59,
 [
-"introduction/apis.py:79:url = \"http://127.0.0.1:8000/2021/discussion/A9/target\""
-]
-],
-[
-"introduction/apis.py:80",
-"prototype_pollution",
-143,
-[
-"introduction/apis.py:80:payload = tmp20 = {}\ntmp20['csrfmiddlewaretoken'] = csrf_token\ntmp20"
-]
-],
-[
-"introduction/apis.py:80",
-"prototype_pollution",
-144,
-[
-"introduction/apis.py:80:tmp20 = {}"
-]
-],
-[
-"introduction/apis.py:80",
-"prototype_pollution",
-145,
-[
-"introduction/apis.py:80:tmp20['csrfmiddlewaretoken'] = csrf_token"
+"introduction/apis.py:85:open('test.log', 'r')"
 ]
 ],
 [
 "introduction/apis.py:85",
-"prototype_pollution",
-128,
+"path",
+64,
 [
 "introduction/apis.py:85:f = open('test.log', 'r')"
 ]
 ],
 [
-"introduction/apis.py:86",
-"prototype_pollution",
-146,
+"introduction/mitre.py:170",
+"redirect",
+110,
 [
-"introduction/apis.py:86:lines = f.readlines()"
+"introduction/mitre.py:170:response = redirect(\"/mitre/9/lab/transaction\")"
 ]
 ],
 [
-"introduction/apis.py:88",
-"prototype_pollution",
-147,
+"introduction/mitre.py:170",
+"redirect",
+111,
 [
-"introduction/apis.py:88:tmp21 = {}"
+"introduction/mitre.py:170:redirect(\"/mitre/9/lab/transaction\")"
 ]
 ],
 [
-"introduction/apis.py:88",
-"prototype_pollution",
-148,
+"introduction/mitre.py:174",
+"redirect",
+112,
 [
-"introduction/apis.py:88:tmp21[\"logs\"] = lines"
+"introduction/mitre.py:174:redirect('/mitre/9/lab/login')"
 ]
 ],
 [
-"introduction/apis.py:88",
-"prototype_pollution",
-149,
+"introduction/mitre.py:186",
+"redirect",
+113,
 [
-"introduction/apis.py:88:tmp21[\"message\"] = \"success\""
+"introduction/mitre.py:186:redirect('/mitre/9/lab/login')"
 ]
 ],
 [
-"introduction/apis.py:90",
-"prototype_pollution",
-150,
+"introduction/mitre.py:189",
+"redirect",
+114,
 [
-"introduction/apis.py:90:tmp22 = {}"
+"introduction/mitre.py:189:redirect('/mitre/9/lab/login')"
 ]
 ],
 [
-"introduction/apis.py:90",
-"prototype_pollution",
-151,
+"introduction/mitre.py:198",
+"redirect",
+115,
 [
-"introduction/apis.py:90:tmp22[\"message\"] = \"method not allowed\""
+"introduction/mitre.py:198:redirect('/mitre/9/lab/login')"
 ]
 ],
 [
-"introduction/forms.py:15",
-"prototype_pollution",
-30,
+"introduction/mitre.py:208",
+"redirect",
+116,
 [
-"introduction/forms.py:15:tmp0 = super(NewUserForm, self)"
+"introduction/mitre.py:208:redirect('/mitre/9/lab/transaction')"
 ]
 ],
 [
-"introduction/forms.py:15",
-"prototype_pollution",
-31,
+"introduction/mitre.py:210",
+"redirect",
+117,
 [
-"introduction/forms.py:15:user = tmp0 = super(NewUserForm, self)\nsuper(NewUserForm, self).save(commit = False)"
-]
-],
-[
-"introduction/forms.py:16",
-"prototype_pollution",
-32,
-[
-"introduction/forms.py:16:user.email = self.cleaned_data['email']"
-]
-],
-[
-"introduction/mitre.py:217",
-"prototype_pollution",
-36,
-[
-"introduction/mitre.py:217:tmp12 = request.POST"
-]
-],
-[
-"introduction/mitre.py:217",
-"prototype_pollution",
-38,
-[
-"introduction/mitre.py:217:expression = tmp12 = request.POST\nrequest.POST.get('expression')"
+"introduction/mitre.py:210:redirect('/mitre/9/lab/transaction')"
 ]
 ],
 [
@@ -10592,159 +10016,39 @@
 [
 "introduction/mitre.py:218",
 "code_exec",
-2,
+4,
 [
 "introduction/mitre.py:218:result = eval(expression)"
 ]
 ],
 [
-"introduction/mitre.py:219",
-"prototype_pollution",
-37,
+"introduction/mitre.py:221",
+"redirect",
+100,
 [
-"introduction/mitre.py:219:tmp13 = {}"
+"introduction/mitre.py:221:redirect('/mitre/25/lab/')"
 ]
 ],
 [
-"introduction/mitre.py:219",
-"prototype_pollution",
-39,
+"introduction/mitre.py:233",
+"code_exec",
+1,
 [
-"introduction/mitre.py:219:tmp13['result'] = result"
+"introduction/mitre.py:233:subprocess.Popen(command, shell = True, stdout = subprocess.PIPE, stderr = subprocess.PIPE)"
 ]
 ],
 [
-"introduction/mitre.py:240",
-"prototype_pollution",
-74,
-[
-"introduction/mitre.py:240:ip = tmp14 = request.POST\nrequest.POST.get('ip')"
-]
-],
-[
-"introduction/mitre.py:240",
-"prototype_pollution",
-75,
-[
-"introduction/mitre.py:240:tmp14 = request.POST"
-]
-],
-[
-"introduction/mitre.py:241",
-"prototype_pollution",
-76,
-[
-"introduction/mitre.py:241:command = \"nmap \" + ip"
-]
-],
-[
-"introduction/mitre.py:242",
-"prototype_pollution",
-77,
-[
-"introduction/mitre.py:242:err = tmp15[1]"
-]
-],
-[
-"introduction/mitre.py:242",
-"prototype_pollution",
+"introduction/mitre.py:233",
+"path",
 78,
 [
-"introduction/mitre.py:242:res = tmp15[0]"
-]
-],
-[
-"introduction/mitre.py:242",
-"prototype_pollution",
-79,
-[
-"introduction/mitre.py:242:tmp15 = command_out(command)"
-]
-],
-[
-"introduction/mitre.py:243",
-"prototype_pollution",
-80,
-[
-"introduction/mitre.py:243:res = res.decode()"
-]
-],
-[
-"introduction/mitre.py:244",
-"prototype_pollution",
-81,
-[
-"introduction/mitre.py:244:err = err.decode()"
-]
-],
-[
-"introduction/mitre.py:245",
-"prototype_pollution",
-82,
-[
-"introduction/mitre.py:245:pattern = \"STATE SERVICE.*\\\\n\\\\n\""
-]
-],
-[
-"introduction/mitre.py:246",
-"prototype_pollution",
-83,
-[
-"introduction/mitre.py:246:ports = tmp16 = re.findall(pattern, res,re.DOTALL)[0][14:-2]\nre.findall(pattern, res, re.DOTALL)[0][14:-2].split('\\n')"
-]
-],
-[
-"introduction/mitre.py:246",
-"prototype_pollution",
-84,
-[
-"introduction/mitre.py:246:tmp16 = re.findall(pattern, res,re.DOTALL)[0][14:-2]"
-]
-],
-[
-"introduction/mitre.py:247",
-"prototype_pollution",
-85,
-[
-"introduction/mitre.py:247:tmp17 = {}"
-]
-],
-[
-"introduction/mitre.py:247",
-"prototype_pollution",
-86,
-[
-"introduction/mitre.py:247:tmp17['ports'] = ports"
-]
-],
-[
-"introduction/mitre.py:247",
-"prototype_pollution",
-87,
-[
-"introduction/mitre.py:247:tmp17['raw_err'] = str(err)"
-]
-],
-[
-"introduction/mitre.py:247",
-"prototype_pollution",
-88,
-[
-"introduction/mitre.py:247:tmp17['raw_res'] = str(res)"
+"introduction/mitre.py:233:process = subprocess.Popen(command, shell = True, stdout = subprocess.PIPE, stderr = subprocess.PIPE)"
 ]
 ],
 [
 "introduction/mitre.py:247",
 "sql",
-17,
-[
-"introduction/mitre.py:247:JsonResponse({'raw_res':str(res), 'raw_err':str(err), 'ports':ports})"
-]
-],
-[
-"introduction/mitre.py:247",
-"sql",
-40,
+20,
 [
 "introduction/mitre.py:247:tmp17['raw_err']"
 ]
@@ -10752,71 +10056,55 @@
 [
 "introduction/mitre.py:247",
 "sql",
-41,
+21,
 [
 "introduction/mitre.py:247:tmp17['raw_res']"
 ]
 ],
 [
-"introduction/playground/A6/utility.py:11",
-"prototype_pollution",
-49,
+"introduction/mitre.py:247",
+"sql",
+24,
 [
-"introduction/playground/A6/utility.py:11:info = response.json()"
+"introduction/mitre.py:247:tmp17['raw_err'] = str(err)"
 ]
 ],
 [
-"introduction/playground/A6/utility.py:12",
-"prototype_pollution",
-50,
+"introduction/mitre.py:247",
+"sql",
+25,
 [
-"introduction/playground/A6/utility.py:12:existing_vuln = info['vulnerabilities']"
+"introduction/mitre.py:247:tmp17['raw_res'] = str(res)"
 ]
 ],
 [
-"introduction/playground/A6/utility.py:5",
-"prototype_pollution",
-46,
+"introduction/playground/A6/soln.py:9",
+"ssrf",
+27,
 [
-"introduction/playground/A6/utility.py:5:vulns = []"
+"introduction/playground/A6/soln.py:9:response = requests.get(url)"
 ]
 ],
 [
-"introduction/playground/A6/utility.py:6",
-"prototype_pollution",
-47,
+"introduction/playground/A6/soln.py:9",
+"ssrf",
+28,
 [
-"introduction/playground/A6/utility.py:6:i = tmp0.__next__()"
+"introduction/playground/A6/soln.py:9:requests.get"
 ]
 ],
 [
-"introduction/playground/A6/utility.py:6",
-"prototype_pollution",
-48,
+"introduction/playground/A6/soln.py:9",
+"ssrf",
+29,
 [
-"introduction/playground/A6/utility.py:6:tmp0 = list_of_modules.__iter__()"
-]
-],
-[
-"introduction/playground/A6/utility.py:7",
-"prototype_pollution",
-43,
-[
-"introduction/playground/A6/utility.py:7:k = i.split(\"==\")"
-]
-],
-[
-"introduction/playground/A6/utility.py:8",
-"prototype_pollution",
-44,
-[
-"introduction/playground/A6/utility.py:8:url = f\"https://pypi.org/pypi/{k[0]}/{k[1]}/json\""
+"introduction/playground/A6/soln.py:9:requests.get(url)"
 ]
 ],
 [
 "introduction/playground/A6/utility.py:9",
 "ssrf",
-16,
+19,
 [
 "introduction/playground/A6/utility.py:9:requests.get(url)"
 ]
@@ -10824,7 +10112,7 @@
 [
 "introduction/playground/A6/utility.py:9",
 "ssrf",
-42,
+22,
 [
 "introduction/playground/A6/utility.py:9:requests.get"
 ]
@@ -10832,831 +10120,271 @@
 [
 "introduction/playground/A6/utility.py:9",
 "ssrf",
-45,
+23,
 [
 "introduction/playground/A6/utility.py:9:response = requests.get(url)"
 ]
 ],
 [
-"introduction/playground/A9/archive.py:12",
-"prototype_pollution",
-152,
+"introduction/playground/A9/archive.py:48",
+"path",
+50,
 [
-"introduction/playground/A9/archive.py:12:tmp0[\"message\"] = \"normal get request\""
-]
-],
-[
-"introduction/playground/A9/archive.py:12",
-"prototype_pollution",
-156,
-[
-"introduction/playground/A9/archive.py:12:tmp0 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:12",
-"prototype_pollution",
-157,
-[
-"introduction/playground/A9/archive.py:12:tmp0[\"method\"] = \"get\""
-]
-],
-[
-"introduction/playground/A9/archive.py:14",
-"prototype_pollution",
-158,
-[
-"introduction/playground/A9/archive.py:14:username = request.POST['username']"
-]
-],
-[
-"introduction/playground/A9/archive.py:15",
-"prototype_pollution",
-159,
-[
-"introduction/playground/A9/archive.py:15:password = request.POST['password']"
-]
-],
-[
-"introduction/playground/A9/archive.py:18",
-"prototype_pollution",
-160,
-[
-"introduction/playground/A9/archive.py:18:tmp1 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:18",
-"prototype_pollution",
-161,
-[
-"introduction/playground/A9/archive.py:18:tmp1[\"message\"] = \"Loged in successfully\""
-]
-],
-[
-"introduction/playground/A9/archive.py:18",
-"prototype_pollution",
-162,
-[
-"introduction/playground/A9/archive.py:18:tmp1[\"method\"] = \"post\""
-]
-],
-[
-"introduction/playground/A9/archive.py:19",
-"prototype_pollution",
-163,
-[
-"introduction/playground/A9/archive.py:19:tmp2 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:19",
-"prototype_pollution",
-164,
-[
-"introduction/playground/A9/archive.py:19:tmp2[\"message\"] = \"Invalid credentials\""
-]
-],
-[
-"introduction/playground/A9/archive.py:19",
-"prototype_pollution",
-165,
-[
-"introduction/playground/A9/archive.py:19:tmp2[\"method\"] = \"post\""
-]
-],
-[
-"introduction/playground/A9/archive.py:22",
-"prototype_pollution",
-166,
-[
-"introduction/playground/A9/archive.py:22:tmp3 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:22",
-"prototype_pollution",
-167,
-[
-"introduction/playground/A9/archive.py:22:tmp3[\"message\"] = \"success\""
-]
-],
-[
-"introduction/playground/A9/archive.py:22",
-"prototype_pollution",
-168,
-[
-"introduction/playground/A9/archive.py:22:tmp3[\"method\"] = \"put\""
-]
-],
-[
-"introduction/playground/A9/archive.py:25",
-"prototype_pollution",
-153,
-[
-"introduction/playground/A9/archive.py:25:tmp4[\"method\"] = \"delete\""
-]
-],
-[
-"introduction/playground/A9/archive.py:25",
-"prototype_pollution",
-169,
-[
-"introduction/playground/A9/archive.py:25:tmp4 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:25",
-"prototype_pollution",
-170,
-[
-"introduction/playground/A9/archive.py:25:tmp4[\"message\"] = \"User is authenticated\""
-]
-],
-[
-"introduction/playground/A9/archive.py:27",
-"prototype_pollution",
-171,
-[
-"introduction/playground/A9/archive.py:27:tmp5 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:27",
-"prototype_pollution",
-172,
-[
-"introduction/playground/A9/archive.py:27:tmp5[\"message\"] = \"permission denied\""
-]
-],
-[
-"introduction/playground/A9/archive.py:27",
-"prototype_pollution",
-173,
-[
-"introduction/playground/A9/archive.py:27:tmp5[\"method\"] = \"delete\""
-]
-],
-[
-"introduction/playground/A9/archive.py:30",
-"prototype_pollution",
-174,
-[
-"introduction/playground/A9/archive.py:30:tmp6 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:30",
-"prototype_pollution",
-175,
-[
-"introduction/playground/A9/archive.py:30:tmp6[\"message\"] = \"success\""
-]
-],
-[
-"introduction/playground/A9/archive.py:30",
-"prototype_pollution",
-176,
-[
-"introduction/playground/A9/archive.py:30:tmp6[\"method\"] = \"patch\""
-]
-],
-[
-"introduction/playground/A9/archive.py:32",
-"prototype_pollution",
-154,
-[
-"introduction/playground/A9/archive.py:32:tmp7 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:32",
-"prototype_pollution",
-177,
-[
-"introduction/playground/A9/archive.py:32:tmp7[\"message\"] = \"success\""
-]
-],
-[
-"introduction/playground/A9/archive.py:32",
-"prototype_pollution",
-178,
-[
-"introduction/playground/A9/archive.py:32:tmp7[\"method\"] = \"update\""
-]
-],
-[
-"introduction/playground/A9/archive.py:33",
-"prototype_pollution",
-179,
-[
-"introduction/playground/A9/archive.py:33:tmp8 = {}"
-]
-],
-[
-"introduction/playground/A9/archive.py:33",
-"prototype_pollution",
-180,
-[
-"introduction/playground/A9/archive.py:33:tmp8[\"message\"] = \"method not allowed\""
-]
-],
-[
-"introduction/playground/A9/archive.py:47",
-"prototype_pollution",
-33,
-[
-"introduction/playground/A9/archive.py:47:now = tmp9 = datetime.datetime\ndatetime.datetime.now()"
-]
-],
-[
-"introduction/playground/A9/archive.py:47",
-"prototype_pollution",
-34,
-[
-"introduction/playground/A9/archive.py:47:tmp9 = datetime.datetime"
+"introduction/playground/A9/archive.py:48:open('test.log', 'a')"
 ]
 ],
 [
 "introduction/playground/A9/archive.py:48",
-"prototype_pollution",
-35,
+"path",
+55,
 [
 "introduction/playground/A9/archive.py:48:f = open('test.log', 'a')"
 ]
 ],
 [
-"introduction/playground/A9/archive.py:9",
-"prototype_pollution",
-155,
-[
-"introduction/playground/A9/archive.py:9:L = Log(request)"
-]
-],
-[
-"introduction/views.py:1053",
-"prototype_pollution",
-192,
-[
-"introduction/views.py:1053:cookie = request.COOKIES[\"cookie\"]"
-]
-],
-[
-"introduction/views.py:1055",
-"prototype_pollution",
-193,
-[
-"introduction/views.py:1055:expire = cookie.split('|')[1]"
-]
-],
-[
-"introduction/views.py:1056",
-"prototype_pollution",
-194,
-[
-"introduction/views.py:1056:expire = tmp172 = datetime.datetime\ndatetime.datetime.fromisoformat(expire)"
-]
-],
-[
-"introduction/views.py:1056",
-"prototype_pollution",
-195,
-[
-"introduction/views.py:1056:tmp172 = datetime.datetime"
-]
-],
-[
-"introduction/views.py:1057",
-"prototype_pollution",
-181,
-[
-"introduction/views.py:1057:tmp173 = datetime.datetime"
-]
-],
-[
-"introduction/views.py:1057",
-"prototype_pollution",
-196,
-[
-"introduction/views.py:1057:now = tmp173 = datetime.datetime\ndatetime.datetime.now()"
-]
-],
-[
-"introduction/views.py:1059",
-"prototype_pollution",
-197,
-[
-"introduction/views.py:1059:tmp174 = {}"
-]
-],
-[
-"introduction/views.py:1059",
-"prototype_pollution",
-198,
-[
-"introduction/views.py:1059:tmp174[\"failure\"] = False"
-]
-],
-[
-"introduction/views.py:1059",
-"prototype_pollution",
-199,
-[
-"introduction/views.py:1059:tmp174[\"success\"] = False"
-]
-],
-[
-"introduction/views.py:1061",
-"prototype_pollution",
-200,
-[
-"introduction/views.py:1061:tmp175 = {}"
-]
-],
-[
-"introduction/views.py:1061",
-"prototype_pollution",
-201,
-[
-"introduction/views.py:1061:tmp175[\"admin\"] = True"
-]
-],
-[
-"introduction/views.py:1061",
-"prototype_pollution",
-202,
-[
-"introduction/views.py:1061:tmp175[\"failure\"] = False"
-]
-],
-[
-"introduction/views.py:1061",
-"prototype_pollution",
-203,
-[
-"introduction/views.py:1061:tmp175[\"success\"] = True"
-]
-],
-[
-"introduction/views.py:1063",
-"prototype_pollution",
-182,
-[
-"introduction/views.py:1063:tmp176 = {}"
-]
-],
-[
-"introduction/views.py:1063",
-"prototype_pollution",
-204,
-[
-"introduction/views.py:1063:tmp176[\"admin\"] = False"
-]
-],
-[
-"introduction/views.py:1063",
-"prototype_pollution",
-205,
-[
-"introduction/views.py:1063:tmp176[\"failure\"] = False"
-]
-],
-[
-"introduction/views.py:1063",
-"prototype_pollution",
-206,
-[
-"introduction/views.py:1063:tmp176[\"success\"] = True"
-]
-],
-[
-"introduction/views.py:1069",
-"prototype_pollution",
-207,
-[
-"introduction/views.py:1069:username = request.POST[\"username\"]"
-]
-],
-[
-"introduction/views.py:1070",
-"prototype_pollution",
-208,
-[
-"introduction/views.py:1070:password = request.POST[\"password\"]"
-]
-],
-[
-"introduction/views.py:1073",
-"prototype_pollution",
-209,
-[
-"introduction/views.py:1073:expire = tmp177 = datetime.datetime\ndatetime.datetime.now() + datetime.timedelta(minutes = 60)"
-]
-],
-[
-"introduction/views.py:1073",
-"prototype_pollution",
-210,
-[
-"introduction/views.py:1073:tmp177 = datetime.datetime"
-]
-],
-[
-"introduction/views.py:1074",
-"prototype_pollution",
-183,
-[
-"introduction/views.py:1074:cookie = f\"{username}|{expire}\""
-]
-],
-[
-"introduction/views.py:1075",
-"prototype_pollution",
-184,
-[
-"introduction/views.py:1075:tmp178[\"success\"] = True"
-]
-],
-[
-"introduction/views.py:1075",
-"prototype_pollution",
-211,
-[
-"introduction/views.py:1075:response = render(request, \"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html\", {\"success\":True, \"failure\":False, \"admin\":False})"
-]
-],
-[
-"introduction/views.py:1075",
-"prototype_pollution",
-212,
-[
-"introduction/views.py:1075:tmp178 = {}"
-]
-],
-[
-"introduction/views.py:1075",
-"prototype_pollution",
-213,
-[
-"introduction/views.py:1075:tmp178[\"admin\"] = False"
-]
-],
-[
-"introduction/views.py:1075",
-"prototype_pollution",
-214,
-[
-"introduction/views.py:1075:tmp178[\"failure\"] = False"
-]
-],
-[
-"introduction/views.py:1077",
-"prototype_pollution",
-215,
-[
-"introduction/views.py:1077:response.status_code = 200"
-]
-],
-[
-"introduction/views.py:1080",
-"prototype_pollution",
-216,
-[
-"introduction/views.py:1080:response = render(request, \"Lab_2021/A2_Crypto_failur/crypto_failure_lab3.html\", {\"success\":False, \"failure\":True})"
-]
-],
-[
-"introduction/views.py:1080",
-"prototype_pollution",
-217,
-[
-"introduction/views.py:1080:tmp179 = {}"
-]
-],
-[
-"introduction/views.py:1080",
-"prototype_pollution",
-218,
-[
-"introduction/views.py:1080:tmp179[\"failure\"] = True"
-]
-],
-[
-"introduction/views.py:1080",
-"prototype_pollution",
-219,
-[
-"introduction/views.py:1080:tmp179[\"success\"] = False"
-]
-],
-[
-"introduction/views.py:1084",
-"prototype_pollution",
-220,
-[
-"introduction/views.py:1084:tmp180 = {}"
-]
-],
-[
-"introduction/views.py:1084",
-"prototype_pollution",
-221,
-[
-"introduction/views.py:1084:tmp180[\"failure\"] = True"
-]
-],
-[
-"introduction/views.py:1084",
-"prototype_pollution",
-222,
-[
-"introduction/views.py:1084:tmp180[\"success\"] = False"
-]
-],
-[
-"introduction/views.py:1127",
-"prototype_pollution",
-223,
-[
-"introduction/views.py:1127:username = request.POST[\"username\"]"
-]
-],
-[
-"introduction/views.py:1128",
-"prototype_pollution",
-224,
-[
-"introduction/views.py:1128:password = request.POST[\"password\"]"
-]
-],
-[
-"introduction/views.py:1130",
-"prototype_pollution",
-185,
-[
-"introduction/views.py:1130:user = tmp187 = AF_admin.objects\nAF_admin.objects.get(username = username)"
-]
-],
-[
-"introduction/views.py:1130",
-"prototype_pollution",
-225,
-[
-"introduction/views.py:1130:tmp187 = AF_admin.objects"
-]
-],
-[
-"introduction/views.py:1132",
-"prototype_pollution",
-226,
-[
-"introduction/views.py:1132:tmp188 = datetime.datetime"
-]
-],
-[
-"introduction/views.py:1133",
-"prototype_pollution",
-227,
+"introduction/playground/A9/archive.py:54",
+"path",
+79,
 [
-"introduction/views.py:1133:tmp189 = {}"
+"introduction/playground/A9/archive.py:54:f = open('test.log', 'a')"
 ]
 ],
 [
-"introduction/views.py:1133",
-"prototype_pollution",
-228,
+"introduction/playground/A9/archive.py:54",
+"path",
+80,
 [
-"introduction/views.py:1133:tmp189[\"is_locked\"] = True"
+"introduction/playground/A9/archive.py:54:open('test.log', 'a')"
 ]
 ],
 [
-"introduction/views.py:1136",
-"prototype_pollution",
-229,
+"introduction/playground/A9/archive.py:60",
+"path",
+60,
 [
-"introduction/views.py:1136:ph = PasswordHasher()"
+"introduction/playground/A9/archive.py:60:open('test.log', 'a')"
 ]
 ],
 [
-"introduction/views.py:1138",
-"prototype_pollution",
-230,
+"introduction/playground/A9/archive.py:60",
+"path",
+81,
 [
-"introduction/views.py:1138:tmp190 = datetime.datetime"
+"introduction/playground/A9/archive.py:60:f = open('test.log', 'a')"
 ]
 ],
 [
-"introduction/views.py:1139",
-"prototype_pollution",
-231,
+"introduction/playground/ssrf/main.py:7",
+"path",
+82,
 [
-"introduction/views.py:1139:user.is_locked = False"
+"introduction/playground/ssrf/main.py:7:filename = tmp1 = os.path\nos.path.join(dirname, file)"
 ]
 ],
 [
-"introduction/views.py:1140",
-"prototype_pollution",
-186,
+"introduction/playground/ssrf/main.py:7",
+"path",
+83,
 [
-"introduction/views.py:1140:user.last_login = tmp191 = datetime.datetime\ndatetime.datetime.now()"
+"introduction/playground/ssrf/main.py:7:os.path.join(dirname, file)"
 ]
 ],
 [
-"introduction/views.py:1140",
-"prototype_pollution",
-232,
+"introduction/playground/ssrf/main.py:8",
+"path",
+84,
 [
-"introduction/views.py:1140:tmp191 = datetime.datetime"
+"introduction/playground/ssrf/main.py:8:file = open(filename, \"r\")"
 ]
 ],
 [
-"introduction/views.py:1141",
-"prototype_pollution",
-233,
+"introduction/playground/ssrf/main.py:8",
+"path",
+85,
 [
-"introduction/views.py:1141:user.failattempt = 0"
+"introduction/playground/ssrf/main.py:8:open(filename, \"r\")"
 ]
 ],
 [
-"introduction/views.py:1143",
-"prototype_pollution",
-234,
+"introduction/utility.py:34",
+"path",
+86,
 [
-"introduction/views.py:1143:tmp192 = {}"
+"introduction/utility.py:34:filename = tmp12 = os.path\nos.path.join(dirname, \"playground/ssrf/main.py\")"
 ]
 ],
 [
-"introduction/views.py:1143",
-"prototype_pollution",
-235,
+"introduction/utility.py:34",
+"path",
+87,
 [
-"introduction/views.py:1143:tmp192[\"failure\"] = False"
+"introduction/utility.py:34:os.path.join(dirname, \"playground/ssrf/main.py\")"
 ]
 ],
 [
-"introduction/views.py:1143",
-"prototype_pollution",
-236,
+"introduction/utility.py:35",
+"path",
+88,
 [
-"introduction/views.py:1143:tmp192[\"success\"] = True"
+"introduction/utility.py:35:f = open(filename, \"w\")"
 ]
 ],
 [
-"introduction/views.py:1143",
-"prototype_pollution",
-237,
+"introduction/utility.py:35",
+"path",
+89,
 [
-"introduction/views.py:1143:tmp192[\"user\"] = user"
+"introduction/utility.py:35:open(filename, \"w\")"
 ]
 ],
 [
-"introduction/views.py:1147",
-"prototype_pollution",
-238,
+"introduction/views.py:1000",
+"redirect",
+157,
 [
-"introduction/views.py:1147:fail_attempt = user.failattempt + 1"
+"introduction/views.py:1000:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1149",
-"prototype_pollution",
-187,
+"introduction/views.py:101",
+"sql",
+30,
 [
-"introduction/views.py:1149:user.is_active = False"
+"introduction/views.py:101:tmp6['query']"
 ]
 ],
 [
-"introduction/views.py:1150",
-"prototype_pollution",
-188,
+"introduction/views.py:101",
+"sql",
+31,
 [
-"introduction/views.py:1150:user.failattempt = 0"
+"introduction/views.py:101:tmp6['query'] = q"
 ]
 ],
 [
-"introduction/views.py:1151",
-"prototype_pollution",
-239,
+"introduction/views.py:1016",
+"redirect",
+158,
 [
-"introduction/views.py:1151:user.is_locked = True"
+"introduction/views.py:1016:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1152",
-"prototype_pollution",
-189,
+"introduction/views.py:103",
+"redirect",
+120,
 [
-"introduction/views.py:1152:user.lockout_cooldown = tmp193 = datetime.datetime\ndatetime.datetime.now() + datetime.timedelta(minutes = 1440)"
+"introduction/views.py:103:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1152",
-"prototype_pollution",
-240,
+"introduction/views.py:1032",
+"redirect",
+159,
 [
-"introduction/views.py:1152:tmp193 = datetime.datetime"
+"introduction/views.py:1032:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1154",
-"prototype_pollution",
-241,
+"introduction/views.py:1092",
+"redirect",
+160,
 [
-"introduction/views.py:1154:tmp194 = {}"
+"introduction/views.py:1092:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1154",
-"prototype_pollution",
-242,
+"introduction/views.py:120",
+"redirect",
+121,
 [
-"introduction/views.py:1154:tmp194[\"failure\"] = True"
+"introduction/views.py:120:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1154",
-"prototype_pollution",
-243,
+"introduction/views.py:136",
+"redirect",
+122,
 [
-"introduction/views.py:1154:tmp194[\"is_locked\"] = True"
+"introduction/views.py:136:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1154",
-"prototype_pollution",
-244,
+"introduction/views.py:145",
+"redirect",
+123,
 [
-"introduction/views.py:1154:tmp194[\"success\"] = False"
+"introduction/views.py:145:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1154",
-"prototype_pollution",
-245,
+"introduction/views.py:158",
+"sql",
+32,
 [
-"introduction/views.py:1154:tmp194[\"user\"] = user"
+"introduction/views.py:158:sql_query = \"SELECT * FROM introduction_login WHERE user='\" + name + \"' AND password='\" + password + \"'\""
 ]
 ],
 [
-"introduction/views.py:1155",
-"prototype_pollution",
-246,
+"introduction/views.py:162",
+"sql",
+33,
 [
-"introduction/views.py:1155:user.failattempt = fail_attempt"
+"introduction/views.py:162:val = tmp15 = login.objects\nlogin.objects.raw(sql_query)"
 ]
 ],
 [
-"introduction/views.py:1157",
-"prototype_pollution",
-247,
+"introduction/views.py:162",
+"sql",
+34,
 [
-"introduction/views.py:1157:tmp195 = {}"
+"introduction/views.py:162:login.objects.raw(sql_query)"
 ]
 ],
 [
-"introduction/views.py:1157",
-"prototype_pollution",
-248,
+"introduction/views.py:162",
+"sql",
+35,
 [
-"introduction/views.py:1157:tmp195[\"failure\"] = True"
+"introduction/views.py:162:tmp15.raw"
 ]
 ],
 [
-"introduction/views.py:1157",
-"prototype_pollution",
-249,
+"introduction/views.py:168",
+"sql",
+36,
 [
-"introduction/views.py:1157:tmp195[\"success\"] = False"
+"introduction/views.py:168:tmp16[\"sql_error\"] = sql_query"
 ]
 ],
 [
-"introduction/views.py:1160",
-"prototype_pollution",
-190,
+"introduction/views.py:180",
+"sql",
+37,
 [
-"introduction/views.py:1160:tmp196[\"failure\"] = True"
+"introduction/views.py:180:tmp18[\"sql_error\"] = sql_query"
 ]
 ],
 [
-"introduction/views.py:1160",
-"prototype_pollution",
-191,
+"introduction/views.py:189",
+"redirect",
+124,
 [
-"introduction/views.py:1160:tmp196[\"success\"] = False"
+"introduction/views.py:189:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:1160",
-"prototype_pollution",
-250,
+"introduction/views.py:197",
+"redirect",
+125,
 [
-"introduction/views.py:1160:tmp196 = {}"
+"introduction/views.py:197:redirect('login')"
 ]
 ],
 [
 "introduction/views.py:214",
 "deserialize",
-1,
+2,
 [
 "introduction/views.py:214:pickle.loads(token)"
 ]
@@ -11664,7 +10392,7 @@
 [
 "introduction/views.py:214",
 "deserialize",
-3,
+7,
 [
 "introduction/views.py:214:admin = pickle.loads(token)"
 ]
@@ -11672,327 +10400,119 @@
 [
 "introduction/views.py:214",
 "deserialize",
-4,
+8,
 [
 "introduction/views.py:214:pickle.loads"
 ]
 ],
 [
+"introduction/views.py:221",
+"redirect",
+126,
+[
+"introduction/views.py:221:redirect('login')"
+]
+],
+[
+"introduction/views.py:231",
+"redirect",
+127,
+[
+"introduction/views.py:231:redirect('login')"
+]
+],
+[
+"introduction/views.py:237",
+"redirect",
+128,
+[
+"introduction/views.py:237:redirect('login')"
+]
+],
+[
 "introduction/views.py:245",
 "code_exec",
-5,
+9,
 [
 "introduction/views.py:245:comment_obj = tmp24 = comments.objects\ncomments.objects.create(name = 'System', comment = 'Default comment for XXE lab')"
 ]
 ],
 [
-"introduction/views.py:245",
-"code_exec",
-6,
+"introduction/views.py:252",
+"redirect",
+129,
 [
-"introduction/views.py:245:comments.objects.create(name = 'System', comment = 'Default comment for XXE lab')"
+"introduction/views.py:252:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:284",
-"prototype_pollution",
-91,
+"introduction/views.py:340",
+"redirect",
+130,
 [
-"introduction/views.py:284:name = request.POST['name']"
+"introduction/views.py:340:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:285",
-"prototype_pollution",
-92,
+"introduction/views.py:381",
+"redirect",
+131,
 [
-"introduction/views.py:285:user_name = request.POST['username']"
+"introduction/views.py:381:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:286",
-"prototype_pollution",
-93,
+"introduction/views.py:390",
+"redirect",
+132,
 [
-"introduction/views.py:286:passwd = request.POST['pass']"
+"introduction/views.py:390:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:287",
-"prototype_pollution",
-89,
+"introduction/views.py:396",
+"redirect",
+133,
 [
-"introduction/views.py:287:tmp31 = authLogin.objects"
+"introduction/views.py:396:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:287",
-"prototype_pollution",
-94,
+"introduction/views.py:413",
+"redirect",
+134,
 [
-"introduction/views.py:287:obj = tmp31 = authLogin.objects\nauthLogin.objects.create(name = name, username = user_name, password = passwd)"
-]
-],
-[
-"introduction/views.py:289",
-"prototype_pollution",
-90,
-[
-"introduction/views.py:289:rendered = render_to_string('Lab/AUTH/auth_success.html', {'username':obj.username, 'userid':obj.userid, 'name':obj.name, 'err_msg':'Cookie Set'})"
-]
-],
-[
-"introduction/views.py:289",
-"prototype_pollution",
-95,
-[
-"introduction/views.py:289:tmp32 = {}"
-]
-],
-[
-"introduction/views.py:289",
-"prototype_pollution",
-96,
-[
-"introduction/views.py:289:tmp32['err_msg'] = 'Cookie Set'"
-]
-],
-[
-"introduction/views.py:289",
-"prototype_pollution",
-97,
-[
-"introduction/views.py:289:tmp32['name'] = obj.name"
-]
-],
-[
-"introduction/views.py:289",
-"prototype_pollution",
-98,
-[
-"introduction/views.py:289:tmp32['userid'] = obj.userid"
-]
-],
-[
-"introduction/views.py:289",
-"prototype_pollution",
-99,
-[
-"introduction/views.py:289:tmp32['username'] = obj.username"
-]
-],
-[
-"introduction/views.py:290",
-"prototype_pollution",
-100,
-[
-"introduction/views.py:290:response = HttpResponse(rendered)"
-]
-],
-[
-"introduction/views.py:295",
-"prototype_pollution",
-101,
-[
-"introduction/views.py:295:tmp33 = {}"
-]
-],
-[
-"introduction/views.py:295",
-"prototype_pollution",
-102,
-[
-"introduction/views.py:295:tmp33['err_msg'] = 'Cookie cannot be set'"
-]
-],
-[
-"introduction/views.py:297",
-"prototype_pollution",
-103,
-[
-"introduction/views.py:297:tmp34 = {}"
-]
-],
-[
-"introduction/views.py:297",
-"prototype_pollution",
-104,
-[
-"introduction/views.py:297:tmp34['err_msg'] = 'Username already exists'"
-]
-],
-[
-"introduction/views.py:418",
-"prototype_pollution",
-108,
-[
-"introduction/views.py:418:domain = tmp52 = request.POST\nrequest.POST.get('domain')"
-]
-],
-[
-"introduction/views.py:418",
-"prototype_pollution",
-109,
-[
-"introduction/views.py:418:tmp52 = request.POST"
-]
-],
-[
-"introduction/views.py:420",
-"prototype_pollution",
-110,
-[
-"introduction/views.py:420:domain = re.sub(r'^(?:(https?|ftp)://)?(?:www\\.)?', '', domain, flags = re.IGNORECASE)"
-]
-],
-[
-"introduction/views.py:421",
-"prototype_pollution",
-111,
-[
-"introduction/views.py:421:os = tmp53 = request.POST\nrequest.POST.get('os')"
-]
-],
-[
-"introduction/views.py:421",
-"prototype_pollution",
-112,
-[
-"introduction/views.py:421:tmp53 = request.POST"
-]
-],
-[
-"introduction/views.py:424",
-"prototype_pollution",
-105,
-[
-"introduction/views.py:424:command = tmp54 = \"nslookup {}\"\n\"nslookup {}\".format(domain)"
-]
-],
-[
-"introduction/views.py:424",
-"prototype_pollution",
-106,
-[
-"introduction/views.py:424:tmp54 = \"nslookup {}\""
-]
-],
-[
-"introduction/views.py:426",
-"prototype_pollution",
-113,
-[
-"introduction/views.py:426:command = tmp55 = \"dig {}\"\n\"dig {}\".format(domain)"
-]
-],
-[
-"introduction/views.py:426",
-"prototype_pollution",
-114,
-[
-"introduction/views.py:426:tmp55 = \"dig {}\""
+"introduction/views.py:413:redirect('login')"
 ]
 ],
 [
 "introduction/views.py:430",
-"prototype_pollution",
-115,
+"code_exec",
+3,
+[
+"introduction/views.py:430:subprocess.Popen(command, shell = True, stdout = subprocess.PIPE, stderr = subprocess.PIPE)"
+]
+],
+[
+"introduction/views.py:430",
+"path",
+63,
 [
 "introduction/views.py:430:process = subprocess.Popen(command, shell = True, stdout = subprocess.PIPE, stderr = subprocess.PIPE)"
 ]
 ],
 [
-"introduction/views.py:435",
-"prototype_pollution",
-116,
+"introduction/views.py:450",
+"redirect",
+99,
 [
-"introduction/views.py:435:stderr = tmp56[1]"
-]
-],
-[
-"introduction/views.py:435",
-"prototype_pollution",
-117,
-[
-"introduction/views.py:435:stdout = tmp56[0]"
-]
-],
-[
-"introduction/views.py:435",
-"prototype_pollution",
-118,
-[
-"introduction/views.py:435:tmp56 = process.communicate()"
-]
-],
-[
-"introduction/views.py:436",
-"prototype_pollution",
-119,
-[
-"introduction/views.py:436:data = stdout.decode('utf-8')"
-]
-],
-[
-"introduction/views.py:437",
-"prototype_pollution",
-120,
-[
-"introduction/views.py:437:stderr = stderr.decode('utf-8')"
-]
-],
-[
-"introduction/views.py:440",
-"prototype_pollution",
-121,
-[
-"introduction/views.py:440:output = data + stderr"
-]
-],
-[
-"introduction/views.py:443",
-"prototype_pollution",
-122,
-[
-"introduction/views.py:443:output = \"Something went wrong\""
-]
-],
-[
-"introduction/views.py:444",
-"prototype_pollution",
-107,
-[
-"introduction/views.py:444:tmp57[\"output\"] = output"
-]
-],
-[
-"introduction/views.py:444",
-"prototype_pollution",
-123,
-[
-"introduction/views.py:444:tmp57 = {}"
-]
-],
-[
-"introduction/views.py:446",
-"prototype_pollution",
-124,
-[
-"introduction/views.py:446:tmp58 = {}"
-]
-],
-[
-"introduction/views.py:446",
-"prototype_pollution",
-125,
-[
-"introduction/views.py:446:tmp58[\"output\"] = output"
+"introduction/views.py:450:redirect('login')"
 ]
 ],
 [
 "introduction/views.py:460",
 "code_exec",
-7,
+10,
 [
 "introduction/views.py:460:output = eval(val)"
 ]
@@ -12000,25 +10520,65 @@
 [
 "introduction/views.py:460",
 "code_exec",
-8,
+11,
 [
 "introduction/views.py:460:eval(val)"
 ]
 ],
 [
-"introduction/views.py:560",
-"deserialize",
-10,
+"introduction/views.py:469",
+"redirect",
+135,
 [
-"introduction/views.py:560:yaml.load"
+"introduction/views.py:469:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:560",
-"deserialize",
-11,
+"introduction/views.py:478",
+"redirect",
+103,
 [
-"introduction/views.py:560:yaml.load(file, yaml.Loader)"
+"introduction/views.py:478:redirect('login')"
+]
+],
+[
+"introduction/views.py:486",
+"redirect",
+136,
+[
+"introduction/views.py:486:redirect('login')"
+]
+],
+[
+"introduction/views.py:527",
+"redirect",
+137,
+[
+"introduction/views.py:527:redirect('login')"
+]
+],
+[
+"introduction/views.py:53",
+"redirect",
+118,
+[
+"introduction/views.py:53:redirect('/')"
+]
+],
+[
+"introduction/views.py:533",
+"redirect",
+138,
+[
+"introduction/views.py:533:redirect('login')"
+]
+],
+[
+"introduction/views.py:549",
+"redirect",
+139,
+[
+"introduction/views.py:549:redirect('login')"
 ]
 ],
 [
@@ -12026,21 +10586,69 @@
 "deserialize",
 12,
 [
-"introduction/views.py:560:yaml.Loader"
+"introduction/views.py:560:data = yaml.load(file, yaml.Loader)"
 ]
 ],
 [
 "introduction/views.py:560",
 "deserialize",
-9,
+13,
 [
-"introduction/views.py:560:data = yaml.load(file, yaml.Loader)"
+"introduction/views.py:560:yaml.load"
+]
+],
+[
+"introduction/views.py:560",
+"deserialize",
+14,
+[
+"introduction/views.py:560:yaml.load(file, yaml.Loader)"
+]
+],
+[
+"introduction/views.py:560",
+"deserialize",
+15,
+[
+"introduction/views.py:560:yaml.Loader"
+]
+],
+[
+"introduction/views.py:569",
+"redirect",
+140,
+[
+"introduction/views.py:569:redirect('login')"
+]
+],
+[
+"introduction/views.py:576",
+"redirect",
+141,
+[
+"introduction/views.py:576:redirect('login')"
+]
+],
+[
+"introduction/views.py:584",
+"path",
+90,
+[
+"introduction/views.py:584:img = Image.open(file)"
+]
+],
+[
+"introduction/views.py:584",
+"path",
+91,
+[
+"introduction/views.py:584:Image.open(file)"
 ]
 ],
 [
 "introduction/views.py:588",
 "code_exec",
-13,
+16,
 [
 "introduction/views.py:588:output = ImageMath.eval(function_str, img = img, b = b, r = r, g = g)"
 ]
@@ -12048,7 +10656,7 @@
 [
 "introduction/views.py:588",
 "code_exec",
-14,
+17,
 [
 "introduction/views.py:588:ImageMath.eval"
 ]
@@ -12056,25 +10664,305 @@
 [
 "introduction/views.py:588",
 "code_exec",
-15,
+18,
 [
 "introduction/views.py:588:ImageMath.eval(function_str, img = img, b = b, r = r, g = g)"
 ]
 ],
 [
-"introduction/views.py:637",
-"prototype_pollution",
-19,
+"introduction/views.py:618",
+"redirect",
+142,
 [
-"introduction/views.py:637:response = render(request, 'Lab/A10/debug.log')"
+"introduction/views.py:618:redirect('login')"
 ]
 ],
 [
-"introduction/views.py:638",
-"prototype_pollution",
-18,
+"introduction/views.py:634",
+"redirect",
+143,
 [
-"introduction/views.py:638:response['Content-Type'] = 'text/plain'"
+"introduction/views.py:634:redirect('login')"
+]
+],
+[
+"introduction/views.py:686",
+"redirect",
+104,
+[
+"introduction/views.py:686:redirect('login')"
+]
+],
+[
+"introduction/views.py:73",
+"redirect",
+119,
+[
+"introduction/views.py:73:redirect('login')"
+]
+],
+[
+"introduction/views.py:730",
+"redirect",
+144,
+[
+"introduction/views.py:730:redirect('login')"
+]
+],
+[
+"introduction/views.py:741",
+"redirect",
+145,
+[
+"introduction/views.py:741:redirect('login')"
+]
+],
+[
+"introduction/views.py:751",
+"redirect",
+146,
+[
+"introduction/views.py:751:redirect('login')"
+]
+],
+[
+"introduction/views.py:787",
+"redirect",
+147,
+[
+"introduction/views.py:787:redirect('login')"
+]
+],
+[
+"introduction/views.py:81",
+"redirect",
+101,
+[
+"introduction/views.py:81:redirect('login')"
+]
+],
+[
+"introduction/views.py:824",
+"redirect",
+148,
+[
+"introduction/views.py:824:redirect('login')"
+]
+],
+[
+"introduction/views.py:839",
+"redirect",
+149,
+[
+"introduction/views.py:839:redirect('login')"
+]
+],
+[
+"introduction/views.py:849",
+"redirect",
+150,
+[
+"introduction/views.py:849:redirect('login')"
+]
+],
+[
+"introduction/views.py:864",
+"sql",
+38,
+[
+"introduction/views.py:864:sql_query = \"SELECT * FROM introduction_sql_lab_table WHERE id='\" + name + \"'AND password='\" + password + \"'\""
+]
+],
+[
+"introduction/views.py:878",
+"sql",
+39,
+[
+"introduction/views.py:878:user = tmp141 = sql_lab_table.objects\nsql_lab_table.objects.raw(sql_query)"
+]
+],
+[
+"introduction/views.py:878",
+"sql",
+40,
+[
+"introduction/views.py:878:sql_lab_table.objects.raw(sql_query)"
+]
+],
+[
+"introduction/views.py:878",
+"sql",
+41,
+[
+"introduction/views.py:878:tmp141.raw"
+]
+],
+[
+"introduction/views.py:886",
+"sql",
+42,
+[
+"introduction/views.py:886:tmp142[\"sql_error\"] = sql_query"
+]
+],
+[
+"introduction/views.py:897",
+"sql",
+43,
+[
+"introduction/views.py:897:tmp144[\"sql_error\"] = sql_query"
+]
+],
+[
+"introduction/views.py:904",
+"redirect",
+151,
+[
+"introduction/views.py:904:redirect('login')"
+]
+],
+[
+"introduction/views.py:91",
+"redirect",
+102,
+[
+"introduction/views.py:91:redirect('login')"
+]
+],
+[
+"introduction/views.py:916",
+"redirect",
+152,
+[
+"introduction/views.py:916:redirect('login')"
+]
+],
+[
+"introduction/views.py:926",
+"path",
+48,
+[
+"introduction/views.py:926:os.path.join(dirname, file)"
+]
+],
+[
+"introduction/views.py:926",
+"path",
+92,
+[
+"introduction/views.py:926:filename = tmp147 = os.path\nos.path.join(dirname, file)"
+]
+],
+[
+"introduction/views.py:927",
+"path",
+49,
+[
+"introduction/views.py:927:open(filename, \"r\")"
+]
+],
+[
+"introduction/views.py:927",
+"path",
+93,
+[
+"introduction/views.py:927:file = open(filename, \"r\")"
+]
+],
+[
+"introduction/views.py:933",
+"redirect",
+153,
+[
+"introduction/views.py:933:redirect('login')"
+]
+],
+[
+"introduction/views.py:939",
+"redirect",
+154,
+[
+"introduction/views.py:939:redirect('login')"
+]
+],
+[
+"introduction/views.py:963",
+"ssrf",
+44,
+[
+"introduction/views.py:963:response = requests.get(url)"
+]
+],
+[
+"introduction/views.py:963",
+"ssrf",
+45,
+[
+"introduction/views.py:963:requests.get"
+]
+],
+[
+"introduction/views.py:963",
+"ssrf",
+46,
+[
+"introduction/views.py:963:requests.get(url)"
+]
+],
+[
+"introduction/views.py:973",
+"redirect",
+155,
+[
+"introduction/views.py:973:redirect('login')"
+]
+],
+[
+"introduction/views.py:985",
+"prototype_pollution",
+47,
+[
+"introduction/views.py:985:prepend_code = \"{% extends 'introduction/base.html' %}\\\n                {% block content %}{% block title %}\\\n                <title>SSTI-Blogs</title>\\\n                {% endblock %}\""
+]
+],
+[
+"introduction/views.py:994",
+"path",
+94,
+[
+"introduction/views.py:994:filename = tmp161 = os.path\nos.path.join(dirname, f\"templates/Lab_2021/A3_Injection/Blogs/{id}.html\")"
+]
+],
+[
+"introduction/views.py:994",
+"path",
+95,
+[
+"introduction/views.py:994:os.path.join(dirname, f\"templates/Lab_2021/A3_Injection/Blogs/{id}.html\")"
+]
+],
+[
+"introduction/views.py:995",
+"path",
+96,
+[
+"introduction/views.py:995:file = open(filename, \"w+\")"
+]
+],
+[
+"introduction/views.py:995",
+"path",
+97,
+[
+"introduction/views.py:995:open(filename, \"w+\")"
+]
+],
+[
+"introduction/views.py:998",
+"redirect",
+156,
+[
+"introduction/views.py:998:redirect(f'blog/{id}')"
 ]
 ]
 ]
