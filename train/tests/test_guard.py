@@ -61,6 +61,20 @@ def test_heavy_jobs_finds_builds_and_training_but_not_itself():
     assert [pid for pid, _ in guard.heavy_jobs(ps, skip={104})] == [101, 102, 103]
 
 
+def _alive(pid):
+    """True while ``pid`` runs. A killed process whose parent is gone waits for init to reap it; where
+    init does not reap (some containers), it stays a zombie, which is dead for this test's purpose."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return f.read().rsplit(")", 1)[1].split()[0] != "Z"
+    except OSError:  # no /proc (macOS): os.kill succeeded, so it is alive
+        return True
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="the guard kills a POSIX process group (it runs the training on the Mac)")
 def test_run_kills_the_whole_process_group(tmp_path):
     """The MLX worker is a spawned grandchild; killing only the direct child would leave it running."""
@@ -74,12 +88,7 @@ def test_run_kills_the_whole_process_group(tmp_path):
                      proc_mem=lambda pid: 123.0, min_free_pct=10, max_swap_growth_mb=2048, interval=0.2, grace=2)
     assert code == guard.KILLED_EXIT
     gpid = int(pidfile.read_text())
-    try:
-        os.kill(gpid, 0)
-        alive = True
-    except ProcessLookupError:
-        alive = False
-    assert not alive
+    assert not _alive(gpid)
     text = log.read_text()
     assert "started" in text and "guard: killed" in text and "command peak 123 MB" in text
     assert (tmp_path / "run.log.mem.csv").read_text().startswith("t_s,free_pct,swap_used_mb,proc_mem_mb")
