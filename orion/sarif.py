@@ -7,6 +7,11 @@ the verifier-corrected location (`Verdict.location()`), one rule per CWE, and a 
 `partialFingerprints` entry so a code-scanning backend tracks the same bug across runs instead of
 reopening it. A verdict with no file cannot be placed in the code, so it is left out and counted in
 `runs[0].properties.unlocated` (the text report still lists it).
+
+With a run `status` (`orion/runstatus.py`), the run also says whether it FINISHED: an `invocations`
+entry with `executionSuccessful` (true only for COMPLETE), one `toolExecutionNotifications` error per
+failed discovery shape or unverified lead, and `properties.runStatus`. So an empty `results` list from
+a run whose agents crashed no longer reads like a clean scan. Without `status` the output is unchanged.
 """
 from __future__ import annotations
 
@@ -60,7 +65,22 @@ def _code_flow(path: list[dict] | None) -> dict | None:
     return {"threadFlows": [{"locations": steps}]} if steps else None
 
 
-def to_sarif(verdicts: list[Verdict]) -> dict:
+def _invocation(status: dict) -> dict:
+    notes = []
+    for p in status.get("problems") or []:
+        where = (f"discovery shape {p.get('shape')}" if p.get("stage") == "discover"
+                 else f"lead {p.get('lead')}" if p.get("stage") == "verify" else str(p.get("stage")))
+        notes.append({"level": "error",
+                      "descriptor": {"id": f"orion/{p.get('stage')}-failed"},
+                      "message": {"text": f"{where} failed: {p.get('detail')}"[:1000]}})
+    inv: dict = {"executionSuccessful": bool(status.get("complete")),
+                 "properties": {"runStatus": status.get("state"), "summary": status.get("summary")}}
+    if notes:
+        inv["toolExecutionNotifications"] = notes
+    return inv
+
+
+def to_sarif(verdicts: list[Verdict], *, status: dict | None = None) -> dict:
     rules: dict[str, dict] = {}
     results: list[dict] = []
     unlocated = 0
@@ -101,17 +121,17 @@ def to_sarif(verdicts: list[Verdict]) -> dict:
         if flow is not None:
             result["codeFlows"] = [flow]
         results.append(result)
-    return {
-        "$schema": SCHEMA_URI,
-        "version": "2.1.0",
-        "runs": [{
-            "tool": {"driver": {
-                "name": "Orion",
-                "informationUri": "https://github.com/lutherleo/orion",
-                "rules": [rules[k] for k in sorted(rules)],
-            }},
-            "originalUriBaseIds": {"%SRCROOT%": {"description": {"text": "the scanned repository"}}},
-            "results": results,
-            "properties": {"unlocated": unlocated},
-        }],
+    run: dict = {
+        "tool": {"driver": {
+            "name": "Orion",
+            "informationUri": "https://github.com/lutherleo/orion",
+            "rules": [rules[k] for k in sorted(rules)],
+        }},
+        "originalUriBaseIds": {"%SRCROOT%": {"description": {"text": "the scanned repository"}}},
+        "results": results,
+        "properties": {"unlocated": unlocated},
     }
+    if status is not None:
+        run["invocations"] = [_invocation(status)]
+        run["properties"]["runStatus"] = status.get("state")
+    return {"$schema": SCHEMA_URI, "version": "2.1.0", "runs": [run]}

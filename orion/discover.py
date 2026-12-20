@@ -106,7 +106,7 @@ def _shortlist_block(scan_id: str, shape: str, on_event: OnEvent) -> str | None:
 
 async def _run_shape(scan_id: str, shape: str, on_event: OnEvent, profile=None,
                      timeout: int | None = None, dynamic_hint: bool = False,
-                     shortlists: bool = False) -> list[Lead]:
+                     shortlists: bool = False, failures: list | None = None) -> list[Lead]:
     on_event(_event(phase="discover", shape=shape, event="start", detail=f"shape {shape} sweep starting"))
 
     def shape_on_event(ev: dict) -> None:
@@ -139,12 +139,17 @@ async def _run_shape(scan_id: str, shape: str, on_event: OnEvent, profile=None,
             retries=1,
         )
     except Exception as exc:  # noqa: BLE001 -- a thread/subprocess failure is never a phantom lead
-        on_event(_event(phase="discover", shape=shape, event="error", detail=f"{exc.__class__.__name__}: {exc}"))
+        detail = f"{exc.__class__.__name__}: {exc}"
+        on_event(_event(phase="discover", shape=shape, event="error", detail=detail))
+        if failures is not None:
+            failures.append({"shape": shape, "reason": detail})
         return []
 
     if not isinstance(result, dict) or "_error" in result:
         detail = result.get("_error", "malformed result") if isinstance(result, dict) else "malformed result"
         on_event(_event(phase="discover", shape=shape, event="error", detail=detail))
+        if failures is not None:    # zero leads from a failed shape is not a clean negative (runstatus)
+            failures.append({"shape": shape, "reason": str(detail)})
         return []
 
     leads = _to_leads(result, shape)
@@ -154,10 +159,10 @@ async def _run_shape(scan_id: str, shape: str, on_event: OnEvent, profile=None,
 
 async def _discover_async(scan_id: str, on_event: OnEvent, profile=None,
                           timeout: int | None = None, dynamic_hint: bool = False,
-                          shortlists: bool = False) -> list[Lead]:
+                          shortlists: bool = False, failures: list | None = None) -> list[Lead]:
     try:
         results = await asyncio.gather(
-            *(_run_shape(scan_id, shape, on_event, profile, timeout, dynamic_hint, shortlists)
+            *(_run_shape(scan_id, shape, on_event, profile, timeout, dynamic_hint, shortlists, failures)
               for shape in SHAPES))
     except asyncio.CancelledError:
         # Ctrl-C / the UI's Stop: no shape's claude -p (killed by the same SIGINT) is retried.
@@ -168,7 +173,8 @@ async def _discover_async(scan_id: str, on_event: OnEvent, profile=None,
 
 
 def discover(scan_id: str, on_event: OnEvent, profile=None, timeout: int | None = None,
-             dynamic_hint: bool = False, shortlists: bool | None = None) -> list[Lead]:
+             dynamic_hint: bool = False, shortlists: bool | None = None,
+             failures: list | None = None) -> list[Lead]:
     """Fan out the 4 discovery shapes CONCURRENTLY (each a blocking `run_agent` subprocess call
     run in a thread), dedup, and return `list[Lead]`.
 
@@ -189,7 +195,11 @@ def discover(scan_id: str, on_event: OnEvent, profile=None, timeout: int | None 
 
     `shortlists` (None = config.SHORTLISTS, default off) gives shapes B/C/D the precomputed-shortlist
     block and inlines each one's top :CandidateFinding rows into its first message. Off, every prompt
-    and message is byte-identical to the baseline. Shape A is unchanged either way."""
+    and message is byte-identical to the baseline. Shape A is unchanged either way.
+
+    `failures`, when given, gets one `{"shape", "reason"}` per shape that failed, so the caller can
+    tell "no leads" from "a shape never answered" (`orion/runstatus.py`)."""
     if shortlists is None:
         shortlists = config.SHORTLISTS
-    return asyncio.run(_discover_async(scan_id, on_event, profile, timeout, dynamic_hint, shortlists))
+    return asyncio.run(_discover_async(scan_id, on_event, profile, timeout, dynamic_hint, shortlists,
+                                       failures))

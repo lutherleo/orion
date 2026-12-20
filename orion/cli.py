@@ -70,6 +70,7 @@ def _run_dir(scan_id: str) -> str:
 #                           -- written right after discovery
 # <run_dir>/verdicts.jsonl  one verdict per line, appended as EACH lead finishes verifying
 # <run_dir>/verdicts.json + report.txt + results.sarif           -- written at the end
+# <run_dir>/run.json        how the run ENDED (COMPLETE / PARTIAL / FAILED / CANCELLED, orion/runstatus.py)
 # <run_dir>/.lock           locked while a scan writes the dir (orion/runlock.py): one scan per run dir
 # A crash mid-verify therefore loses nothing already verified, and `--resume <run_dir>` finishes the
 # run without re-running discovery or re-paying for verdicts already in hand.
@@ -78,12 +79,18 @@ _FAIL_LEVELS = {"none": set(), "confirm": {"CONFIRM"}, "inconclusive": {"CONFIRM
 
 
 def _save_leads(run_dir: str, scan_id: str, repo: str | None, leads: list, *,
-                engine: str = "claude", model: str | None = None, settings: dict | None = None) -> None:
+                engine: str = "claude", model: str | None = None, settings: dict | None = None,
+                discovery: dict | None = None, source: dict | None = None) -> None:
     """`engine` and `model` (the claude model name, or the lm model path) are recorded so `--resume`
     never finishes a run on a different engine than the one that discovered its leads (one model per
-    scan); `settings` (`_verify_settings`) is what a resume must repeat to finish the run as it began."""
+    scan); `settings` (`_verify_settings`) is what a resume must repeat to finish the run as it began.
+    `discovery` (`{"shapes", "failures"}`) keeps a failed shape on record, so a resumed run is still
+    PARTIAL; `source` (`graph_build.source_state`) is the commit + uncommitted-changes digest the leads
+    were found on, which a resume must still see on disk."""
     payload = {"scan_id": scan_id, "repo": repo, "engine": engine, "model": model,
                **({"settings": settings} if settings is not None else {}),
+               **({"discovery": discovery} if discovery is not None else {}),
+               **({"source": source} if source is not None else {}),
                "leads": [dataclasses.asdict(lead) for lead in leads]}
     Path(run_dir, _LEADS_FILE).write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
 
@@ -114,9 +121,55 @@ def _run_engine(run_dir: str) -> str:
     return _run_meta(run_dir).get("engine") or "claude"
 
 
+def _repair_log(path: Path) -> None:
+    """Make a JSONL log end on a line boundary before anything is appended to it. A crash mid-write
+    leaves a torn last record with no newline; appending straight after it would glue the next record
+    onto the fragment, and `_load_run` would then drop BOTH. A tail that still parses as JSON (only its
+    newline was lost) gets the newline; anything else is cut back to the last complete line."""
+    try:
+        f = open(path, "rb+")
+    except FileNotFoundError:
+        return
+    with f:
+        size = f.seek(0, os.SEEK_END)
+        if size == 0:
+            return
+        f.seek(size - 1)
+        if f.read(1) == b"\n":
+            return
+        # Scan back for the last newline in chunks (a torn record is at most one verdict long).
+        pos, start = size, 0
+        while pos > 0:
+            step = min(65536, pos)
+            pos -= step
+            f.seek(pos)
+            i = f.read(step).rfind(b"\n")
+            if i != -1:
+                start = pos + i + 1
+                break
+        f.seek(start)
+        tail = f.read()
+        try:
+            json.loads(tail.decode("utf-8"))
+            complete = True
+        except (UnicodeDecodeError, ValueError):
+            complete = False
+        if complete:
+            f.seek(0, os.SEEK_END)
+            f.write(b"\n")
+        else:
+            f.truncate(start)
+        f.flush()
+        os.fsync(f.fileno())
+
+
 def _append_verdict(run_dir: str, verdict) -> None:
-    with open(Path(run_dir, _VERDICTS_LOG), "a", encoding="utf-8") as f:
+    log = Path(run_dir, _VERDICTS_LOG)
+    _repair_log(log)
+    with open(log, "a", encoding="utf-8") as f:
         f.write(json.dumps(dataclasses.asdict(verdict), default=str) + "\n")
+        f.flush()
+        os.fsync(f.fileno())    # a verdict on disk is one a crash cannot make us pay for twice
 
 
 def _load_run(run_dir: str):
@@ -257,9 +310,29 @@ def _run_scan(args: argparse.Namespace) -> int:
         return 2
 
     # Deferred on purpose -- see module docstring.
-    from . import claude_cli, config, discover, embed, graph_build, graphdb, report, verify
+    from . import claude_cli, config, discover, embed, graph_build, graphdb, report, runstatus, verify
     from . import sarif as sarif_mod
     from .monitor import run_logger, tail
+
+    source_note = None
+    if resume and args.repo:
+        # The leads point at files and lines of the code they were found in. Verifying them against a
+        # checkout that has moved on (another commit, or new local edits) would judge code the leads
+        # never described, so a resume needs the same source on disk.
+        recorded_src = _run_meta(resume).get("source")
+        current_src = graph_build.source_state(args.repo)
+        if recorded_src is None:
+            source_note = ("this run recorded no source revision (it predates the check), so the checkout "
+                           f"could not be compared; now at {current_src['commit']}"
+                           + (" with uncommitted changes" if current_src["dirty"] else ""))
+        elif (recorded_src.get("commit"), recorded_src.get("dirty")) != (current_src["commit"], current_src["dirty"]):
+            def _say(src: dict) -> str:
+                return f"commit {src.get('commit')}" + (f" + uncommitted changes {src['dirty']}"
+                                                        if src.get("dirty") else " (clean)")
+            print(f"orion scan: cannot resume {resume}: its leads were found on {_say(recorded_src)}, but "
+                  f"{args.repo} is now at {_say(current_src)}. Check out the original source, or start a "
+                  "new scan.", file=sys.stderr)
+            return 2
 
     # The lm sink profile must be in the graph, so it is chosen BEFORE the build and handed to
     # graph_build.build(profile=). select_profile ignores the language today (it only keys on
@@ -324,6 +397,8 @@ def _run_scan(args: argparse.Namespace) -> int:
     if resume:
         on_event(_event("build", "done", detail=f"resuming {resume}: {len(saved_leads)} leads, "
                                                  f"{len(finished)} already verified"))
+        if source_note:
+            on_event(_event("verify", "warn", detail=source_note))
         recorded = _run_meta(resume).get("model")      # None for runs recorded before 2026-10-29
         if recorded and recorded != config.MODEL:
             on_event(_event("verify", "warn",
@@ -341,9 +416,13 @@ def _run_scan(args: argparse.Namespace) -> int:
             on_event(_event("build", "start", detail=f"lm sink profile {lm_profile.name} applied to the build"))
         # The lm engine never queries the semantic index, so it is not built for it (and the embedding
         # model is never loaded next to MLX on a 16 GB machine).
-        graph_build.build(args.repo, args.language, on_event,
-                          stream=args.stream, queue_size=args.queue_size,
-                          on_batch=None if lm_engine else _index_semantic, **build_kwargs)
+        try:
+            graph_build.build(args.repo, args.language, on_event,
+                              stream=args.stream, queue_size=args.queue_size,
+                              on_batch=None if lm_engine else _index_semantic, **build_kwargs)
+        except BaseException as exc:
+            _record_abort(run_dir, exc)
+            raise
         on_event(_event("build", "done", detail="graph build complete"))
     else:
         on_event(_event("build", "done", detail=f"using existing scan_id {scan_id}"))
@@ -415,14 +494,19 @@ def _run_scan(args: argparse.Namespace) -> int:
         dynamic_hint = getattr(args, "use_dynamic", False) or getattr(args, "runtime", False)
         leads = discover.discover(scan_id, on_event, profile, timeout=d_timeout,
                                   dynamic_hint=dynamic_hint,
-                                  shortlists=getattr(args, "shortlists", None) or None)
+                                  shortlists=getattr(args, "shortlists", None) or None,
+                                  failures=discovery_failures)
         if claude_cli.interrupted():
             # Stopped mid-discovery (--watch: the shapes return what they had): saving these leads would
             # make an unfinished discovery look final, and --resume never re-discovers.
             raise KeyboardInterrupt
-        on_event(_event("discover", "done", detail=f"{len(leads)} candidate leads"))
+        on_event(_event("discover", "done", detail=f"{len(leads)} candidate leads"
+                        + (f", {len(discovery_failures)} of {len(discover.SHAPES)} shapes FAILED"
+                           if discovery_failures else "")))
         _save_leads(run_dir, scan_id, args.repo, leads, model=config.MODEL,
-                    settings=_verify_settings(args, config))
+                    settings=_verify_settings(args, config),
+                    discovery={"shapes": len(discover.SHAPES), "failures": list(discovery_failures)},
+                    source=graph_build.source_state(args.repo) if args.repo else None)
         return leads
 
     def _pipeline():
@@ -444,6 +528,14 @@ def _run_scan(args: argparse.Namespace) -> int:
         on_event(_event("verify", "done", detail=f"{len(verdicts)} verdicts"))
         return verdicts
 
+    # Shapes that failed (a crash, a timeout, no structured answer): zero leads from them is not a clean
+    # negative. A resumed run keeps the ones its discovery recorded.
+    discovery_failures: list[dict] = []
+    shapes_total = 0 if lm_engine else len(discover.SHAPES)
+    if resume:
+        recorded_disc = _run_meta(resume).get("discovery") or {}
+        discovery_failures.extend(f for f in recorded_disc.get("failures") or [] if isinstance(f, dict))
+        shapes_total = int(recorded_disc.get("shapes") or shapes_total)
     lm_stop = threading.Event()      # Ctrl-C: the lm engine finishes its current session, then stops
     lm_failures: list[dict] = []     # batches the lm engine could not judge (-> ERROR verdicts)
 
@@ -466,7 +558,8 @@ def _run_scan(args: argparse.Namespace) -> int:
                         + (f", {len(lm_failures)} batches not judged" if lm_failures else "")))
         errors = lm_failure_verdicts(lm_failures, start=len(leads))
         _save_leads(run_dir, scan_id, args.repo, leads + [v.lead for v in errors],
-                    engine="lm", model=args.lm_model)
+                    engine="lm", model=args.lm_model,
+                    source=graph_build.source_state(args.repo) if args.repo else None)
 
         if getattr(args, "lm_verify", False):
             # The opt-in second pass, on the SAME model (one model per scan).
@@ -486,6 +579,59 @@ def _run_scan(args: argparse.Namespace) -> int:
             _append_verdict(run_dir, v)
         return verdicts + errors
 
+    try:
+        verdicts = _run_pipeline(args, lm_engine, _pipeline, run_dir, lm_stop, claude_cli, tail)
+    except BaseException as exc:
+        _record_abort(run_dir, exc)
+        raise
+
+    status = runstatus.assess(verdicts, discovery_failures=discovery_failures, shapes_total=shapes_total)
+    on_event(_event("report", "start", detail=f"rendering {len(verdicts)} verdicts"))
+    text = runstatus.headline(status) + "\n\n" + report.render(verdicts)
+    on_event(_event("report", "done", detail=f"report rendered; {runstatus.headline(status)}"))
+
+    print("\n" + "=" * 70)
+    print(text)
+
+    payload = json.dumps([dataclasses.asdict(v) for v in verdicts], indent=2, default=str)
+    Path(run_dir, "verdicts.json").write_text(payload, encoding="utf-8")
+    Path(run_dir, "report.txt").write_text(text, encoding="utf-8")
+    sarif = json.dumps(sarif_mod.to_sarif(verdicts, status=status), indent=2)
+    Path(run_dir, "results.sarif").write_text(sarif, encoding="utf-8")
+    print(f"\nreport, verdicts, SARIF and run status saved under {run_dir}")
+    if args.json:
+        n = write_verdicts_json(args.json, verdicts)
+        print(f"wrote {n} verdicts to {args.json} (run status: {run_dir}/{runstatus.RUN_FILE})")
+    if getattr(args, "sarif", None):
+        Path(args.sarif).write_text(sarif, encoding="utf-8")
+        print(f"wrote SARIF to {args.sarif}")
+
+    fail_on = getattr(args, "fail_on", "none")
+    code = runstatus.exit_code(status, _exit_code(verdicts, fail_on), fail_on,
+                               allow_partial=bool(getattr(args, "allow_partial", False)))
+    runstatus.write(run_dir, status, exit_code=code)
+    if not status["complete"]:
+        print(f"\norion scan: {status['state']} run -- {status['summary']}"
+              + (" (exit 3; --allow-partial accepts a PARTIAL run)" if code == runstatus.EXIT_INCOMPLETE
+                 and status["state"] == runstatus.PARTIAL else
+                 " (exit 3)" if code == runstatus.EXIT_INCOMPLETE else ""), file=sys.stderr)
+    return code
+
+
+def _record_abort(run_dir: str, exc: BaseException) -> None:
+    """A run that never reaches its report still says how it ended: CANCELLED for an interrupt (it stays
+    resumable), FAILED for anything else. Best-effort: the original exception is what propagates."""
+    from . import runstatus
+    state = runstatus.CANCELLED if isinstance(exc, KeyboardInterrupt) else runstatus.FAILED
+    try:
+        runstatus.write(run_dir, runstatus.aborted(state, exc))
+    except OSError:
+        pass
+
+
+def _run_pipeline(args, lm_engine, _pipeline, run_dir, lm_stop, claude_cli, tail):
+    """Run `_pipeline` in the foreground, or (--watch / the lm engine) in a worker thread with Ctrl-C
+    handling, and return its verdicts. An exception -- an interrupt too -- propagates."""
     if args.watch or lm_engine:
         # A worker thread runs the pipeline; the foreground follows the log (--watch) or just waits.
         # Ctrl-C asks the lm engine to stop after its current session (a second Ctrl-C leaves at once).
@@ -523,36 +669,8 @@ def _run_scan(args: argparse.Namespace) -> int:
         thread.join()
         if "error" in result:
             raise result["error"]
-        verdicts = result.get("verdicts", [])
-    else:
-        verdicts = _pipeline()
-
-    on_event(_event("report", "start", detail=f"rendering {len(verdicts)} verdicts"))
-    text = report.render(verdicts)
-    on_event(_event("report", "done", detail="report rendered"))
-
-    print("\n" + "=" * 70)
-    print(text)
-
-    payload = json.dumps([dataclasses.asdict(v) for v in verdicts], indent=2, default=str)
-    Path(run_dir, "verdicts.json").write_text(payload, encoding="utf-8")
-    Path(run_dir, "report.txt").write_text(text, encoding="utf-8")
-    sarif = json.dumps(sarif_mod.to_sarif(verdicts), indent=2)
-    Path(run_dir, "results.sarif").write_text(sarif, encoding="utf-8")
-    print(f"\nreport, verdicts and SARIF saved under {run_dir}")
-    if args.json:
-        n = write_verdicts_json(args.json, verdicts)
-        print(f"wrote {n} verdicts to {args.json}")
-    if getattr(args, "sarif", None):
-        Path(args.sarif).write_text(sarif, encoding="utf-8")
-        print(f"wrote SARIF to {args.sarif}")
-
-    code = _exit_code(verdicts, getattr(args, "fail_on", "none"))
-    if code == 0 and lm_failures:
-        print(f"\norion scan: incomplete -- {len(lm_failures)} Orion-LM batch(es) not judged "
-              "(ERROR verdicts above)", file=sys.stderr)
-        return 3
-    return code
+        return result.get("verdicts", [])
+    return _pipeline()
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -588,6 +706,10 @@ def _build_parser() -> argparse.ArgumentParser:
                            "(meaning + exact keywords, fused) or keyword (ORION_SEMANTIC_MODE)")
     scan.add_argument("--fail-on", dest="fail_on", choices=tuple(_FAIL_LEVELS), default="none",
                       help="exit 1 if any verdict is at or above this level (CI gating; default none)")
+    scan.add_argument("--allow-partial", dest="allow_partial", action="store_true",
+                      help="exit 0 (not 3) when the run is PARTIAL: a discovery shape failed or some leads "
+                           "got only an ERROR verdict. A FAILED run still exits 3, and so does a PARTIAL one "
+                           "under --fail-on inconclusive. The status is recorded in run.json and the SARIF.")
     scan.add_argument("--language", dest="language", metavar="FRONTEND",
                       help="Joern frontend id (jssrc/pythonsrc/golang/javasrc); overrides repo auto-detection")
     scan.add_argument("--stream", dest="stream", action="store_true",

@@ -62,7 +62,7 @@ CODE_MAX_BYTES = 2_000_000
 REPORT_MAX_BYTES = 1_000_000              # detail()'s inline report.txt; the download has all of it
 ACTIVE_STATES = ("running", "stopping")   # the job runner's states, the only ones that override disk
 
-_LEADS, _VERDICTS, _VERDICTS_LOG = "leads.json", "verdicts.json", "verdicts.jsonl"
+_LEADS, _VERDICTS, _VERDICTS_LOG, _RUN = "leads.json", "verdicts.json", "verdicts.jsonl", "run.json"
 _REPORT, _PROGRESS = "report.txt", "progress.jsonl"
 _TS_FORMAT = "%Y%m%dT%H%M%SZ"             # cli._run_dir
 _RANK = {"CONFIRM": 3, "INCONCLUSIVE": 2, "ERROR": 1, "REJECT": 0}   # compare: duplicates keep the most severe
@@ -342,6 +342,7 @@ class Runs:
         return {"id": run_id(scan_id, ts), "scan_id": scan_id, "ts": ts, "started": _started(ts),
                 "repo": snap["repo"], "engine": snap["engine"], "model": snap["model"],
                 "settings": snap["settings"], "state": state, "elsewhere": elsewhere,
+                "run_status": snap["run_status"],
                 "resumable": state == "stopped" and snap["engine"] == "claude",
                 "counts": dict(snap["counts"]), "n_leads": snap["n_leads"], "n_verdicts": snap["n_verdicts"],
                 "last_activity": _last_activity(d), "problem": snap["problem"]}
@@ -349,7 +350,7 @@ class Runs:
     def _snapshot(self, d: Path) -> dict:
         # The key is taken BEFORE the files are read, so a write racing the read can only leave a
         # NEWER result under an older key -- which the next call's fresh key then replaces.
-        key = tuple(_stat_key(d / name) for name in (_LEADS, _VERDICTS, _VERDICTS_LOG))
+        key = tuple(_stat_key(d / name) for name in (_LEADS, _VERDICTS, _VERDICTS_LOG, _RUN))
         with self._lock:
             hit = self._cache.get(d)
         if hit is not None and hit[0] == key:
@@ -512,9 +513,15 @@ def _read_snapshot(d: Path) -> dict:
         state = "done"
     else:
         state = "stopped" if leads_ok else "incomplete"
+    # How the scan itself ended (COMPLETE / PARTIAL / FAILED / CANCELLED, orion/runstatus.py), apart from
+    # `state` above: a "done" run can still be PARTIAL. None for runs from before run.json existed.
+    run_meta, _ = _load_json(_member(d, _RUN))
+    run_status = None
+    if isinstance(run_meta, dict) and run_meta.get("state") in ("COMPLETE", "PARTIAL", "FAILED", "CANCELLED"):
+        run_status = {"state": run_meta["state"], "summary": _text(run_meta.get("summary"))}
     return {"repo": repo, "engine": engine or "claude", "model": model, "settings": settings,
             "n_leads": n_leads, "counts": counts, "n_verdicts": len(verdicts), "state": state,
-            "problem": "; ".join(problems) or None}
+            "run_status": run_status, "problem": "; ".join(problems) or None}
 
 
 def _settings(x: object) -> dict | None:
@@ -536,7 +543,7 @@ def _decision(v: dict) -> str:
 def _broken(rid: str, scan_id: str, ts: str, live: str | None, exc: BaseException) -> dict:
     return {"id": rid, "scan_id": scan_id, "ts": ts, "started": _started(ts), "repo": None,
             "engine": "claude", "model": None, "settings": None, "state": live or "incomplete",
-            "elsewhere": False, "resumable": False,
+            "elsewhere": False, "resumable": False, "run_status": None,
             "counts": dict.fromkeys(DECISIONS, 0), "n_leads": None, "n_verdicts": 0,
             "last_activity": None, "problem": f"this run dir cannot be read ({_why(exc)})"}
 

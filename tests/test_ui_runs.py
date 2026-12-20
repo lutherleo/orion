@@ -303,7 +303,7 @@ def test_summary_fields(view, root):
     os.utime(d / "progress.jsonl", (1_800_000_100, 1_800_000_100))
     row = view.summary(f"s1~{TS1}")
     assert set(row) == {"id", "scan_id", "ts", "started", "repo", "engine", "model", "settings", "state",
-                        "elsewhere", "resumable", "counts", "n_leads", "n_verdicts", "last_activity", "problem"}
+                        "elsewhere", "resumable", "counts", "n_leads", "n_verdicts", "last_activity", "problem", "run_status"}
     assert row["settings"] is None and row["elsewhere"] is False         # recorded no settings; no lock held
     assert (row["id"], row["scan_id"], row["ts"]) == (f"s1~{TS1}", "s1", TS1)
     assert row["started"] == "2026-10-27T09:00:00+00:00"
@@ -314,6 +314,15 @@ def test_summary_fields(view, root):
     _run(root, "s2", "manual")
     assert view.summary("s2~manual")["started"] is None
 
+
+
+def test_summary_carries_how_the_scan_ended(view, root):
+    """A run whose files say "done" can still be PARTIAL: run.json says so, and the summary passes it on."""
+    d = _run(root, "s1", TS1, leads=[_lead(0)], repo="fixtures/NodeGoat")
+    assert view.summary(f"s1~{TS1}")["run_status"] is None              # runs from before run.json
+    (d / "run.json").write_text(json.dumps({"state": "PARTIAL", "summary": "1 of 4 discovery shapes failed"}))
+    assert view.summary(f"s1~{TS1}")["run_status"] == {"state": "PARTIAL",
+                                                       "summary": "1 of 4 discovery shapes failed"}
 
 def test_detail_adds_leads_verdicts_files_and_the_report(view, root, monkeypatch):
     leads = [_lead(0), _lead(1)]
