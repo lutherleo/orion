@@ -14,9 +14,11 @@ def hermetic_git(monkeypatch):
         monkeypatch.setenv(k, v)
     # Tests clone over file://. Since git 2.38.1 a partial clone's lazy blob fetch (a later `git show`)
     # runs with protocol.file.allow=user and is refused ("transport 'file' not allowed"), so allow it here;
-    # real fetches use https and are unaffected.
-    for k, v in (("GIT_CONFIG_COUNT", "1"), ("GIT_CONFIG_KEY_0", "protocol.file.allow"),
-                 ("GIT_CONFIG_VALUE_0", "always")):
+    # real fetches use https and are unaffected. core.longpaths: on Windows a snapshot under pytest's deep
+    # temp dir passes MAX_PATH ("Filename too long"); ignored elsewhere.
+    for k, v in (("GIT_CONFIG_COUNT", "2"), ("GIT_CONFIG_KEY_0", "protocol.file.allow"),
+                 ("GIT_CONFIG_VALUE_0", "always"), ("GIT_CONFIG_KEY_1", "core.longpaths"),
+                 ("GIT_CONFIG_VALUE_1", "true")):
         monkeypatch.setenv(k, v)
 
 
