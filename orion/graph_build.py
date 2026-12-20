@@ -4,10 +4,10 @@ Standalone (no sentryV2 dependency): repo -> Joern CPG (~/joern) -> canonical sc
 Neo4j on 7688. Single-scan lifecycle — each build clears its own scan partition and reloads, so
 scans never accumulate or contaminate each other.
 
-    scan_id = sha1(abspath(repo) + "|" + commit_sha_or_'nocommit')
+    scan_id = sha1(abspath(repo) + "|" + commit_sha_or_'nocommit' [+ "|dirty:" + worktree digest])
 
-is deterministic: the same repo at the same commit always resolves to the same scan_id (re-builds
-MERGE idempotently).
+is deterministic: the same repo at the same commit with the same local edits always resolves to the
+same scan_id (re-builds MERGE idempotently); a clean tree keeps the original abspath|commit formula.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import hashlib
 import os
 import subprocess
 import time
+from pathlib import Path
 from datetime import datetime, timezone
 
 from .contracts import OnEvent, ProgressEvent
@@ -110,13 +111,62 @@ def _commit_sha(repo: str) -> str:
     return "nocommit"
 
 
+# Files Orion itself may leave in a scanned repo; they never make the working tree count as changed.
+_ORION_ARTIFACTS = (":(exclude)cpg.bin", ":(exclude).orion")
+
+
+def _git(repo: str, *args: str) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(["git", "-C", repo, *args], capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _worktree_digest(repo: str) -> str | None:
+    """A short hash of the repo's UNCOMMITTED state (tracked changes against HEAD, staged or not, plus
+    the content of untracked, non-ignored files), or None when the tree is clean or not a git repo.
+    Two checkouts of one commit with different local edits must not share a scan identity: the graph,
+    the leads and a resumed run would all describe code that is not what is on disk."""
+    spec = ("--", ".", *_ORION_ARTIFACTS)
+    status = _git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all", *spec)
+    if status is None or status.returncode != 0 or not status.stdout.strip(b"\0"):
+        return None
+    h = hashlib.sha1()
+    diff = _git(repo, "diff", "HEAD", "--binary", "--no-ext-diff", "--no-color", *spec)
+    if diff is not None and diff.returncode == 0:
+        h.update(diff.stdout)
+    else:                       # no HEAD yet (a fresh `git init`): the status lines still differ by change
+        h.update(status.stdout)
+    others = _git(repo, "ls-files", "--others", "--exclude-standard", "-z", *spec)
+    for rel in sorted((others.stdout if others is not None and others.returncode == 0 else b"").split(b"\0")):
+        if not rel:
+            continue
+        h.update(b"\0untracked\0" + rel + b"\0")
+        try:
+            h.update(Path(repo, os.fsdecode(rel)).read_bytes())
+        except OSError:
+            h.update(b"<unreadable>")
+    return h.hexdigest()[:16]
+
+
+def source_state(repo_path: str) -> dict:
+    """What was on disk when a scan read `repo_path`: `{"commit", "dirty"}` (`dirty` = the
+    `_worktree_digest`, None for a clean tree). Recorded in leads.json; `--resume` compares it."""
+    abspath = os.path.abspath(repo_path)
+    return {"commit": _commit_sha(abspath), "dirty": _worktree_digest(abspath)}
+
+
 def scan_id_for(repo_path: str, profile: profiles.Profile | None = None) -> str:
-    """Deterministic scan identity for a repo (abspath + commit), plus the profile name when the
-    build uses a profile other than the one `select_profile` picks (e.g. `with_lm_sinks`): such a
-    profile changes the CandidateFlows, so it must not share -- and clear -- the default partition.
-    No profile, or the auto-selected one, gives exactly the original abspath|commit id."""
+    """Deterministic scan identity for a repo (abspath + commit, + the uncommitted-changes digest when
+    the working tree is dirty), plus the profile name when the build uses a profile other than the one
+    `select_profile` picks (e.g. `with_lm_sinks`): such a profile changes the CandidateFlows, so it must
+    not share -- and clear -- the default partition. A clean tree with no profile, or the auto-selected
+    one, gives exactly the original abspath|commit id."""
     abspath = os.path.abspath(repo_path)
     key = f"{abspath}|{_commit_sha(abspath)}"
+    dirty = _worktree_digest(abspath)
+    if dirty:
+        key += f"|dirty:{dirty}"
     if profile is not None and profile.name != profiles.select_profile(repo_path).name:
         key += f"|{profile.name}"
     return hashlib.sha1(key.encode("utf-8")).hexdigest()
@@ -232,7 +282,9 @@ def build(repo_path: str, language: str | None = None,
             on_event(_event("build", "warn", detail=f"shortlists skipped: {exc}"))
     # The scan record says 'building' BEFORE persist clears the partition and 'complete' only after it
     # returns, so a build that dies in between leaves a record `--scan-id` refuses.
-    scans.mark_building(scan_id, commit=_commit_sha(os.path.abspath(repo_path)), profile=profile.name)
+    src = source_state(repo_path)
+    scans.mark_building(scan_id, commit=src["commit"] + (f"+dirty:{src['dirty']}" if src["dirty"] else ""),
+                        profile=profile.name)
     if on_batch is not None:
         # Overlap the batch consumer (semantic index) with persist (item 4). on_batch reads the
         # in-memory batch, so it does not wait on persist; persist's label-scoped clear won't wipe

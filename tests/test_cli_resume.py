@@ -83,6 +83,10 @@ def test_resume_verifies_only_missing_or_errored_leads(run_dir, monkeypatch):
              for v in json.loads((run_dir / "verdicts.json").read_text())}
     assert final == {0: "CONFIRM", 1: "INCONCLUSIVE", 2: "REJECT"}
     assert rc == 1
+    # Reopen the LOG itself, not just verdicts.json: the verdict appended after the torn line must have
+    # survived (it used to be glued onto the fragment, and both were dropped on the next read).
+    _, _, _, logged = cli._load_run(str(run_dir))
+    assert {i: v.decision for i, v in logged.items()} == {0: "CONFIRM", 1: "INCONCLUSIVE", 2: "REJECT"}
 
 
 def test_fail_on_levels():
@@ -195,6 +199,7 @@ def test_ctrl_c_under_watch_stops_and_keeps_the_run_resumable(run_dir, monkeypat
     assert (run_dir / "leads.json").exists() and not (run_dir / "verdicts.json").exists()
     log = run_dir / "verdicts.jsonl"
     assert not log.exists() or log.read_text().strip() == ""
+    assert json.loads((run_dir / "run.json").read_text())["state"] == "CANCELLED"   # says how it ended
 
 
 def test_ctrl_c_under_watch_during_discovery_saves_no_leads(run_dir, monkeypatch):
