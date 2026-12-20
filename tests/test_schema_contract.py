@@ -6,8 +6,10 @@ text, so this test never edits them: it parses every `(:Label {props})` and
 dependencies + reachability/centrality/pathfind), and with NODE_KEY. A drift -- a new property, a
 renamed label, an extra node type such as the OrionScan record -- fails here with the difference.
 
-One allowance: OBSERVED_CALL {hits} exists only after a `--runtime` scan (the prompts say so); it is
-checked against the runtime writer instead of the static batch.
+Two allowances: OBSERVED_CALL {hits} and OBSERVED_DISPATCH exist only after a `--runtime` scan (the prompts say so); it is
+checked against the runtime writer instead of the static batch. :CandidateFinding (the B/C/D
+shortlists) is described only in the opt-in `--shortlists` block, so the base prompts stay
+byte-identical; it is checked against that block and the shortlist rows the build emits.
 """
 from __future__ import annotations
 
@@ -18,15 +20,18 @@ from pathlib import Path
 import pytest
 
 from orion import strategies, verify
-from orion.graph import deps, joern_adapter, pathfind, profiles, reachability
+from orion.graph import deps, joern_adapter, pathfind, profiles, reachability, shortlists
 from orion.graph import stream_build as S
 from orion.graph.schema import NODE_KEY
 from orion.runtime import writeback
 from tests.test_stream_build import PYGOAT, pygoat_cpg_or_skip
 
 _NODE = re.compile(r"\(:(\w+)\s*\{([^}]*)\}\)")
-_EDGE = re.compile(r"\(:(\w+)\)-\[:(\w+)(?:\s*\{([^}]*)\})?\]->\(:(\w+)\)")
-_RUNTIME_ONLY = {("CpgMethod", "OBSERVED_CALL", "CpgMethod"): {"hits"}}
+# A target may name alternatives, `(:CpgMethod|:ObservedMethod)`: the first is the static label.
+_EDGE = re.compile(r"\(:(\w+)\)-\[:(\w+)(?:\s*\{([^}]*)\})?\]->\(:(\w+)(?:\|:\w+)*\)")
+_RUNTIME_ONLY = {("CpgMethod", "OBSERVED_CALL", "CpgMethod"): {"hits"},
+                 ("CpgCall", "OBSERVED_DISPATCH", "CpgMethod"): set()}
+_SHORTLIST_ONLY = "CandidateFinding"
 
 
 def _names(csv: str | None) -> set[str]:
@@ -47,6 +52,7 @@ def _emitted(repo: str, cpg: str) -> tuple[dict[str, set], dict[tuple, set]]:
     reachability.tag_reachability(b)
     reachability.tag_centrality(b)
     pathfind.pathfind(b, prof)
+    shortlists.shortlists(b, prof, repo)
     nodes: dict[str, set] = {}
     for label, props in b.nodes:
         nodes.setdefault(label, set()).update(props)
@@ -67,9 +73,15 @@ def test_prompt_schema_matches_emitted_batch(repo, block):
     want_nodes, want_edges = _described(text)
     got_nodes, got_edges = _emitted(repo, cpg)
 
-    assert set(want_nodes) == set(NODE_KEY) == set(got_nodes), (
+    shortlist = got_nodes.pop(_SHORTLIST_ONLY, set())
+    base_keys = set(NODE_KEY) - {_SHORTLIST_ONLY}
+    assert set(want_nodes) == base_keys == set(got_nodes), (
         f"labels -- {block}: {sorted(want_nodes)}; NODE_KEY: {sorted(NODE_KEY)}; emitted: {sorted(got_nodes)}")
-    for label in sorted(NODE_KEY):
+    hint_nodes, _ = _described(strategies._SHORTLIST_HINT.replace("{{", "{").replace("}}", "}"))
+    assert set(NODE_KEY[_SHORTLIST_ONLY]) <= shortlist, f"{_SHORTLIST_ONLY} key not emitted"
+    assert shortlist <= hint_nodes[_SHORTLIST_ONLY], (
+        f"{_SHORTLIST_ONLY}: emitted only {sorted(shortlist - hint_nodes[_SHORTLIST_ONLY])}")
+    for label in sorted(base_keys):
         assert set(NODE_KEY[label]) <= got_nodes[label], f"{label} key {NODE_KEY[label]} not emitted"
         assert want_nodes[label] == got_nodes[label], (
             f"{label}: in {block} only {sorted(want_nodes[label] - got_nodes[label])}, "
@@ -77,6 +89,10 @@ def test_prompt_schema_matches_emitted_batch(repo, block):
 
     static = {k: v for k, v in want_edges.items() if k not in _RUNTIME_ONLY}
     assert static == got_edges, f"edges -- {block}: {static}; emitted: {got_edges}"
+    # Discovery describes the runtime edges in its opt-in runtime block (the default prompt stays
+    # byte-identical); the verifier describes them in its schema block.
+    runtime_text = text + (strategies._DYNAMIC_HINT if block == "strategies.SCHEMA" else "")
+    _, runtime_edges = _described(runtime_text)
     for (a, rtype, b), props in _RUNTIME_ONLY.items():
-        assert want_edges.get((a, rtype, b)) == props
-        assert f"(a)-[:{rtype} {{scan_id:$scan_id, hits:row.hits}}]->(b)" in writeback.CREATE_EDGES
+        assert runtime_edges.get((a, rtype, b)) == props, f"{block} no longer describes {rtype} as {props}"
+        assert rtype in writeback.RUNTIME_RELS
