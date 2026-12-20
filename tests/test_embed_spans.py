@@ -12,6 +12,7 @@ import pytest
 
 from orion import embed
 from orion.graph import schema
+from tests.conftest import neo4j_down
 
 
 def test_spans_from_batch_dedup_filter_and_order():
@@ -67,10 +68,10 @@ def test_spans_from_batch_matches_graph_query(needs_joern, needs_nodegoat):
     try:
         db = GraphDB()
         if not db.ping():
-            pytest.skip("Neo4j not reachable")
+            neo4j_down("ping returned false")
         db.close()
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
 
     captured: dict = {}
     scan_id = graph_build.build("fixtures/NodeGoat", None, None,
@@ -97,10 +98,10 @@ def test_build_with_concurrent_index_overlap(needs_joern, needs_nodegoat):
     try:
         db = GraphDB()
         if not db.ping():
-            pytest.skip("Neo4j not reachable")
+            neo4j_down("ping returned false")
         db.close()
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
 
     sid = "test-overlap-index"
     errors: list = []

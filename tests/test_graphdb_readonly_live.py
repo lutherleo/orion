@@ -19,6 +19,7 @@ from neo4j import GraphDatabase
 from orion import config, graphdb
 from orion.graphdb import GraphDB
 from orion.lm import tools
+from tests.conftest import neo4j_down
 
 pytestmark = pytest.mark.slow
 
@@ -29,7 +30,7 @@ def ro_node():
         drv = GraphDatabase.driver(config.NEO4J_URI, auth=config.NEO4J_AUTH)
         drv.verify_connectivity()
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
     sid = f"rotest-{uuid.uuid4().hex}"
     with drv.session(database=config.NEO4J_DATABASE) as s:  # a normal WRITE session, test setup only
         s.run("CREATE (:RoTest {scan_id:$sid, marker:'keep'})", sid=sid).consume()

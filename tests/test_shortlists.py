@@ -12,6 +12,7 @@ import pytest
 from orion import claude_cli, config, discover, strategies
 from orion.graph import schema, shortlists
 from orion.graph.profiles import EXPRESS, GENERIC
+from tests.conftest import neo4j_down
 
 SID = "scan-shortlists"
 
@@ -308,7 +309,7 @@ def test_persist_and_fetch_round_trip(tmp_path):
         drv.verify_connectivity()
     except Exception as exc:  # noqa: BLE001
         drv.close()
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
     sid = "test-shortlists-live"
     repo, _ = _repo(tmp_path, {"server.js": SERVER_JS, "app/profile.js": PROFILE_JS})
     batch = schema.Batch(sid)

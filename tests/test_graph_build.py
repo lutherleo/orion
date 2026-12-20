@@ -16,16 +16,17 @@ import pytest
 
 from orion.graph_build import build
 from orion.graphdb import GraphDB
+from tests.conftest import neo4j_down
 
 
 def _db_or_skip() -> GraphDB:
     try:
         db = GraphDB()
         if not db.ping():
-            pytest.skip("Neo4j not reachable")
+            neo4j_down("ping returned false")
         return db
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
 
 
 def _count(db: GraphDB, scan_id: str, query: str) -> int:

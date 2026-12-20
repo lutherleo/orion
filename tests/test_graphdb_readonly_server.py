@@ -14,6 +14,7 @@ import pytest
 
 from orion import graphdb
 from orion.graphdb import GraphDB
+from tests.conftest import neo4j_down
 
 SID = "test-readonly-live"
 
@@ -23,9 +24,9 @@ def db(live_neo4j_writes):
     try:
         d = GraphDB()
         if not d.ping():
-            pytest.skip("Neo4j not reachable")
+            neo4j_down("ping returned false")
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
     with d._driver.session() as s:
         s.run("UNWIND range(1, 120) AS i CREATE (:CpgFile {scan_id:$sid, uid:toString(i), "
               "file_path:'f' + i})", sid=SID)

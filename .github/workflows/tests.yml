@@ -1,5 +1,8 @@
-# Token-free test suite. Never calls `claude` (no tokens) and never needs Joern: those paths are
+# Token-free test suites. Never calls `claude` (no tokens) and never needs Joern: those paths are
 # marked `slow` or skip themselves when their prerequisite is absent.
+#
+# Every job writes a JUnit report per suite and a step summary with passed / failed / skipped counts
+# and the grouped skip reasons, so a green run also says what it did NOT run.
 name: tests
 
 on:
@@ -7,20 +10,40 @@ on:
   pull_request:
 
 jobs:
+  # Orion's own tests, the eval harness and the Orion-LM training tests, on Linux and Windows.
+  # `codeindex` installs tree-sitter (the code-index and training tests need it); MLX is Apple-only,
+  # so the few tests that load a model skip here.
   unit:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -e ".[dev]" numpy
-      - run: pytest -m "not slow" -q
-      - run: pytest eval/tests -q
+      - run: pip install -e ".[dev,eval,codeindex]" numpy
+      - name: orion tests
+        run: pytest -m "not slow" -q -rs --junitxml=reports/orion.xml
+      - name: eval tests
+        if: ${{ !cancelled() }}
+        run: pytest eval/tests -q -rs --junitxml=reports/eval.xml
+      - name: training tests
+        if: ${{ !cancelled() }}
+        run: pytest train/tests -q -rs --junitxml=reports/train.xml
+      - name: summary
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: >-
+          python .github/scripts/test_summary.py "unit (${{ matrix.os }})"
+          reports/orion.xml reports/eval.xml reports/train.xml >> "$GITHUB_STEP_SUMMARY"
 
-  # The same suite against a real Neo4j, so the graph-backed tests (server-enforced read-only,
-  # persist indexes, runtime writeback) run instead of skipping.
+  # The same suite against a real, throwaway Neo4j. ORION_LIVE_NEO4J=1 lets the tests that write to
+  # the database run, and turns "Neo4j not reachable" into a failure instead of a skip
+  # (tests/conftest.py), so this job cannot go green against a dead database.
   neo4j:
     runs-on: ubuntu-latest
     services:
@@ -36,11 +59,16 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 30
     env:
       NEO4J_URI: bolt://localhost:7688
+      ORION_LIVE_NEO4J: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -e ".[dev]" numpy
-      - run: pytest -m "not slow" -q
+      - run: pip install -e ".[dev,codeindex]" numpy
+      - name: orion tests (live Neo4j)
+        run: pytest -m "not slow" -q -rs --junitxml=reports/orion-neo4j.xml
+      - name: summary
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/test_summary.py "neo4j (live)" reports/orion-neo4j.xml >> "$GITHUB_STEP_SUMMARY"

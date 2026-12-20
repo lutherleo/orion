@@ -69,13 +69,22 @@ def needs_nodegoat() -> None:
         pytest.skip("fixtures/NodeGoat not present (gitignored)")
 
 
+def neo4j_down(why: str) -> None:
+    """Skip a test whose Neo4j is not reachable -- or FAIL it under `ORION_LIVE_NEO4J=1`: whoever set the
+    opt-in (CI's Neo4j job, a live run) asked for the database, so a dead one must not pass as a skip."""
+    msg = f"Neo4j not reachable: {why}"
+    if os.environ.get("ORION_LIVE_NEO4J") == "1":
+        pytest.fail(msg + " (ORION_LIVE_NEO4J=1 is set, so this is a failure, not a skip)", pytrace=False)
+    pytest.skip(msg)
+
+
 def _require_neo4j() -> None:
-    """Skip unless Orion's Neo4j (config.NEO4J_URI) answers `GraphDB().ping()`."""
+    """Skip unless Orion's Neo4j (config.NEO4J_URI) answers `GraphDB().ping()` (fail under ORION_LIVE_NEO4J=1)."""
     from orion.graphdb import GraphDB
     try:
         db = GraphDB()
     except Exception as exc:  # bad URI / auth config
-        pytest.skip(f"Neo4j not reachable: {type(exc).__name__}: {exc}")
+        neo4j_down(f"{type(exc).__name__}: {exc}")
     try:
         ok, why = db.ping(), "ping returned false"
     except Exception as exc:  # ServiceUnavailable, AuthError, ...
@@ -83,7 +92,7 @@ def _require_neo4j() -> None:
     finally:
         db.close()
     if not ok:
-        pytest.skip(f"Neo4j not reachable: {why}")
+        neo4j_down(why)
 
 
 @pytest.fixture
@@ -112,7 +121,7 @@ def spend_tokens():
 
 @pytest.fixture
 def neo4j_driver():
-    """A driver to Orion's own Neo4j, or skip when it is not running."""
+    """A driver to Orion's own Neo4j, or skip when it is not running (fail under ORION_LIVE_NEO4J=1)."""
     from neo4j import GraphDatabase
     from orion import config
     drv = GraphDatabase.driver(config.NEO4J_URI, auth=config.NEO4J_AUTH)
@@ -120,7 +129,7 @@ def neo4j_driver():
         drv.verify_connectivity()
     except Exception as exc:  # noqa: BLE001
         drv.close()
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
     yield drv
     drv.close()
 

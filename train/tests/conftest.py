@@ -12,6 +12,12 @@ def hermetic_git(monkeypatch):
     for k, v in (("GIT_AUTHOR_NAME", "t"), ("GIT_AUTHOR_EMAIL", "t@example.com"),
                  ("GIT_COMMITTER_NAME", "t"), ("GIT_COMMITTER_EMAIL", "t@example.com")):
         monkeypatch.setenv(k, v)
+    # Tests clone over file://. Since git 2.38.1 a partial clone's lazy blob fetch (a later `git show`)
+    # runs with protocol.file.allow=user and is refused ("transport 'file' not allowed"), so allow it here;
+    # real fetches use https and are unaffected.
+    for k, v in (("GIT_CONFIG_COUNT", "1"), ("GIT_CONFIG_KEY_0", "protocol.file.allow"),
+                 ("GIT_CONFIG_VALUE_0", "always")):
+        monkeypatch.setenv(k, v)
 
 
 @pytest.fixture
