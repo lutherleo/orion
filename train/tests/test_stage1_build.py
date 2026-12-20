@@ -1,9 +1,12 @@
 import json
 import os
+import pathlib
 import signal
+import tempfile
 
 import pytest
 
+from eval.repo import remove_tree
 from orion.lm import cases
 from train import snapshot, stage1
 from train.tests._git import GitRepo, git
@@ -12,6 +15,16 @@ VULN = ("def view(r):\n    q = 'SELECT ' + r\n    return db.execute(q)\n\n"
         "def other(a):\n    log(a)\n    x = a\n    y = x\n    return y\n\n"
         "def third(b):\n    x = f(b)\n    y = x\n    z = y\n    return z\n")
 PATCHED = VULN.replace("    q = 'SELECT ' + r\n    return db.execute(q)\n", "    return db.execute('SELECT ?', [r])\n")
+
+
+@pytest.fixture
+def tmp_path():
+    """A SHORT temp dir in place of pytest's: a snapshot's folder is named after its repo URL, so with
+    pytest's deep temp path the source repo's URL and the snapshot's .git under it pass Windows' MAX_PATH
+    ("$GIT_DIR too big"). Real URLs are short github.com ones."""
+    d = tempfile.mkdtemp(prefix="s1-")
+    yield pathlib.Path(d)
+    remove_tree(d)
 
 
 def _repo(path):
