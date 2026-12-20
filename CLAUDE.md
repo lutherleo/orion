@@ -129,6 +129,16 @@ one merge commit. Plan of record: the merge plan (phases 0-6, decisions D1-D7). 
     folder aside) and CWE and overlapping line ranges pair one to one, largest overlap first, listed as
     "same finding, cited differently" (`relocated`) or a `changed` row with `match: "location"`. The same two
     runs: 17 unchanged (6 by location), 5 appeared, 4 vanished.
+- **External dev benchmarks (2026-10-30/31; keys built, nothing run -- a run needs approval: tokens +
+  cloning the target repos):** `eval/bountybench.py` = BountyBench (46 bounties, 42 in scope; scored on
+  localization, since Orion writes no exploits; keys from the patch diffs, 18 broad keys flagged `review`).
+  `eval/vlb.py` = Cisco's Vulnerability Localization Benchmark (arXiv 2609.15939, Apache-2.0, pinned
+  `fa50b67`; attribution in `eval/dataset/vlb/NOTICE.md`): 244 Maven/npm/pip tasks + 215 Go, each with a
+  vulnerable and a patched snapshot; keys = VLB's ground-truth files + fix sites from the compare diff
+  (proposed). Scores: VLB File F1 (all findings / CWE family / without files the fix added), fix-site L1/L2,
+  silence on the patched snapshot -> pair-correct (the headline: VLB's best model is silent on only 28%).
+  Both are pre-cutoff: dev evidence, never in an eval.report table. Survey of every candidate benchmark:
+  `reports/Benchmarks for testing Orion.md` (untracked).
 - Open for Krish: the Orion-LM design excludes Qwen (no published cutoff), but C1's base is Qwen3.5-4B
   with no recorded decision -- needs one before `orion-lm-prereg-v1`.
 
@@ -407,9 +417,28 @@ FLOWS_TO 217 (NodeGoat) and 1075 (PyGoat), default `orion scan` output unchanged
   NodeGoat lm 201 -> 111 (prototype_pollution 115 -> 0; redirects from rank 120 -> 20), PyGoat lm
   300 -> 170 (prototype_pollution 283 -> 1; SQL in the top 50 0 -> 26), PyGoat default unchanged,
   FLOWS_TO unchanged. Orion-LM's code-only sink lines (C1's training format) are unchanged -- pinned
-  by `tests/test_sink_rules.py`. The plain `log` hint still matches "login"/"dialog" (lowest
-  severity; not changed). GOTCHA: the PyGoat goldens depend on the Joern build; `pygoat_lm` needs
-  re-recording on the Mac: `python -m tests.test_graph_snapshot pygoat lm`.
+  by `tests/test_sink_rules.py`. GOTCHA: the PyGoat goldens depend on the Joern build.
+- **Sink rules 2026-11-02** (found by the graph-as-memory Q&A pilot; flows only, `_classify_flow_sink`):
+  a real call is judged by its name and its text up to the first "(", not its arguments, so
+  `comments.objects.create(name='System')` is no longer code_exec and `print(sql_query)` no longer sql
+  (each nested call has its own row); an operator call keeps its whole text (NodeGoat's only `$where` sink
+  is `_tmp_5.$where`). New `Profile.flow_sinks`, regexes over a real call's whole text, flow ranking
+  only: GENERIC `Popen`/`popen` always and subprocess `run`/`call`/`check_call`/`check_output` with
+  `shell=True`, as code_exec; EXPRESS `$where`, so it is not lost in a `count({$where: x})`. EXPRESS `log`
+  is a `SinkPattern` that matches the word (console.log, logger, logError, auditLog, not /login,
+  isLoggedIn, dialog). Measured in WSL on cpg.bin, all sinks by category:
+  NodeGoat default and lm 111 -> 73 (render 30 -> 21, redirect 8 -> 5, log 60 -> 34; code_exec 3, nosql 10
+  unchanged), PyGoat default 98 -> 93 (code_exec 9 -> 12: +4 Popen incl. `cmd_lab` and `command_out`, -1
+  `'System'`; sql 26 -> 18), PyGoat lm 170 -> 161 (the same, and path 54 -> 50: the Popens were `open(`
+  path rows). FLOWS_TO unchanged (217; 1076 on WSL's PyGoat CPG). Every discovery prompt is byte-identical
+  to before. `_classify_sink` keeps the old rule for `orion/lm/sinks.py`, so C1's code-only lines are
+  unchanged (`subprocess.Popen(` there is still `path`, pinned by `tests/test_sink_rules.py`). The effect
+  on what scans FIND is not measured: that needs `bench/prove.py` on the Mac. Still loose, not changed:
+  operator rows match hints anywhere in their text, so `comment_obj = ... 'System'` stays code_exec
+  (rank 3 on PyGoat) and handler assignments keep the category of their body (kept on purpose: FLOWS_TO
+  doesn't cross callbacks, so that row is often the only pointer to the sink); `console.log`
+  fieldAccess rows repeat the call. GOTCHA: both PyGoat goldens now need re-recording on the Mac:
+  `python -m tests.test_graph_snapshot pygoat default` and `... pygoat lm`.
 - PyGoat fixture pinned: `fixtures/pygoat` at `19d17cc8874861142b330636d068bbde54e86b85`
   (`tests/test_stream_build.py::test_stream_flows_parity_pygoat`, slow; fails on another commit).
   Golden outputs live in `tests/golden/`.
@@ -455,6 +484,17 @@ FLOWS_TO 217 (NodeGoat) and 1075 (PyGoat), default `orion scan` output unchanged
   the pick, and `orion scan --language <frontend>` overrides. GOTCHA: Joern's Go id is `golang`, NOT
   `gosrc` (verify with `joern-parse --list-languages`; a wrong id fails the build immediately).
   Single-marker repos are unchanged, so NodeGoat still resolves jssrc and PyGoat still pythonsrc.
+- **A src-layout Python repo parses from a lifted copy** (2026-11-02, `joern_adapter._parse`): Joern names
+  an imported function by its import path (`pkg/sub.py:<module>.f`), so an absolute import binds to the real
+  method only when the parse root makes that path the file's own. From the repo root those calls stayed on
+  external stubs (call recall: black 0.51, poetry 0.75). When `is_python_src_layout` says so (a `src/` folder,
+  no `src/__init__.py`, the code imports what is under `src/` by name more often than through `src.`), the
+  `.py` files are copied to a temp view with `src/` taken off, joern-parse runs there, and `restore_paths`
+  puts the repo-relative names back in the envelope before normalize, so `file_path`s and uids stay what a
+  repo-root scan gives. Same result as a scan from `src/` plus the files outside it (0.92 / 0.89; FLOWS_TO
+  3156 -> 3513 / 9291 -> 9985). Re-binding stubs after the build was measured and rejected: same call recall,
+  none of the FLOWS_TO. A prebuilt `cpg.bin` is never lifted. Not handled: monorepos (`packages/a/src/a`),
+  other roots (`lib/ansible`), re-exports (`from pkg import f` stays a stub from any root).
 - **Verifier/discovery resilience**: `claude_cli.run_agent` salvages stdout+stderr on a non-zero
   exit (failures are never blind) and retries a TRANSIENT failure with exponential backoff on a
   FRESH `--session-id` (`verify` retries=2, `discover` retries=1). A crashed call is `ERROR`, never
@@ -605,6 +645,18 @@ FLOWS_TO 217 (NodeGoat) and 1075 (PyGoat), default `orion scan` output unchanged
   index backfills existing chunks, so no re-index is needed. If the model or vector index is missing,
   hybrid answers keyword-only with a `note` on the first row. `config.set_semantic_mode` also sets the
   env var, because the agents' MCP server is a subprocess that reads it.
+- **Embedding out-of-memory fallback** (2026-11-01, `embed._encode`): the model reads up to 8192 tokens
+  and pads each batch of 16 to its longest chunk; its remote code builds a dense [16, 12, L, L] fp32
+  attention bias, 48 GiB at L = 8192 (web3.py's bytecode-string modules; gctoolkit's regex walls hit
+  12.9 GiB). `index` still makes the ONE plain `model.encode(texts, batch_size=16)` call, so a run that
+  fits is byte-identical; only if it raises an allocation error (CUDA / MPS / CPU) are the longest-first
+  batches redone, a failing batch one chunk at a time, a lone chunk that still fails goes to the CPU (then
+  the model moves back); a chunk too big even there raises as before. Reported as a `build`/`warn`
+  event (stderr without `on_warn`). One 8192-token chunk alone costs ~76 s and ~13-14 GiB (GPU spill
+  or CPU, measured on the WSL T1200). `tests/test_embed_oom.py` pins it with a fake model. Proof: the
+  RepoQA re-run now indexes both repos (web3.py 1 of 197 batches split, 6,532 s; gctoolkit 1 of 61,
+  2,144 s; 0 chunks on the CPU), so all 30 RepoQA repos score. Slow (time not split by cause); an opt-in token cap
+  is unbuilt. Write-up: `reports/Embedding out-of-memory fix 2026-11-01.md`.
 - **Measuring Orion itself:** `python bench/prove.py` (on a box with Neo4j + Joern + fixtures + a
   Claude login; `--dry-run` = token-free preflight) runs arm **O** (Orion + Claude, `research_eval
   --arm O --label O-<model>`) for sonnet and opus on NodeGoat and PyGoat through the same matcher and
