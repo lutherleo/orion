@@ -3,6 +3,7 @@ from neo4j import GraphDatabase
 
 from orion import config
 from orion.graph import persist, schema
+from tests.conftest import neo4j_down
 
 
 @pytest.fixture(autouse=True)
@@ -11,7 +12,7 @@ def _neo4j_or_skip():
     try:
         drv.verify_connectivity()
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
     finally:
         drv.close()
 

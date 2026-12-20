@@ -14,6 +14,7 @@ import asyncio
 import pytest
 
 from orion import config, embed, mcp_server
+from tests.conftest import neo4j_down
 
 
 # ── query building: safe by construction ───────────────────────────────
@@ -176,7 +177,7 @@ def test_keyword_and_fallback_search_live(monkeypatch):
         drv.verify_connectivity()
     except Exception as exc:  # noqa: BLE001
         drv.close()
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
     sid = "test-semantic-hybrid-live"
     chunks = [("app/data/allocations-dao.js", "app/data/allocations-dao.js:70-110",
                "const searchCriteria = { $where: `this.userId == ${parsedUserId}` };\nreturn db.find(searchCriteria);"),

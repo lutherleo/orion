@@ -15,6 +15,7 @@ from neo4j import GraphDatabase
 
 from orion import config
 from orion.graph import persist, schema
+from tests.conftest import neo4j_down
 
 
 # --- pure: chunking --------------------------------------------------------------------------
@@ -54,7 +55,7 @@ def _drv_or_skip():
         drv.verify_connectivity()
         return drv
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Neo4j not reachable: {exc}")
+        neo4j_down(str(exc))
 
 
 def _synthetic_batch(sid: str) -> schema.Batch:

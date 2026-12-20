@@ -567,7 +567,11 @@ FLOWS_TO 217 (NodeGoat) and 1075 (PyGoat), default `orion scan` output unchanged
   `fixtures/`, Joern, Node, MLX or POSIX SKIPS, never fails -- keep it that way; live tests also need
   their opt-in, see `tests/conftest.py`: DB-writing ones `ORION_LIVE_NEO4J=1`, token-spending ones
   `ORION_SPEND_TOKENS=1`). `train/tests` + `eval/tests` run separately. CI:
-  `.github/workflows/tests.yml` (a plain job + a Neo4j-service job). `pyproject.toml` sets
+  `.github/workflows/tests.yml`: a `unit` job on Linux AND Windows (orion + eval + train tests, with the
+  `codeindex` extra = tree-sitter) and a Neo4j-service job with `ORION_LIVE_NEO4J=1`, under which an
+  unreachable Neo4j FAILS instead of skipping (`conftest.neo4j_down`; use it, not `pytest.skip`, in a new
+  live test). Each job posts passed/failed/skipped counts + grouped skip reasons to the run summary
+  (`.github/scripts/test_summary.py`). `pyproject.toml` sets
   `testpaths = ["tests"]` so bare pytest does NOT recurse into the gitignored `fixtures/` scan targets
   (e.g. a Django authentik checkout with hundreds of `django`-importing test files whose own `tests/`
   package would otherwise shadow Orion's top-level `tests` and break collection). Passing an explicit
