@@ -1013,6 +1013,12 @@
       h("td", { class: "c-pick" }, pick),
       h("td", { class: "c-state" }, stateBadge(r.state), progress,
         r.elsewhere ? h("div", { class: "sub" }, "outside this UI") : null,
+        // How the scan ended, apart from its files: a "Done" run can still be PARTIAL (a shape or a
+        // verifier call failed), so it is never shown as a clean scan.
+        r.run_status && r.run_status.state !== "COMPLETE"
+          ? h("div", { class: "sub warn", title: r.run_status.summary || null },
+            "Scan " + String(r.run_status.state).toLowerCase() + (r.run_status.summary ? ": " + r.run_status.summary : ""))
+          : null,
         r.problem ? h("div", { class: "sub warn" }, r.problem) : null),
       h("td", { class: "c-repo" },
         h("a", { class: "repo-name", href: runHref(r.id), title: r.repo || null, "data-key": "name " + r.id }, runName(r)),

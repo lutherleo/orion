@@ -382,7 +382,7 @@ def exit_note(returncode: int | None, *, stop_count: int = 0, forced: bool = Fal
     if returncode == 2:
         return "refused: usage error, see the scan output (exit 2)"
     if returncode == 3:
-        return "incomplete: some Orion-LM batches were not judged (exit 3)"
+        return "incomplete: part of the scan failed (PARTIAL or FAILED, see run.json; exit 3)"
     return f"exited with {returncode}"
 
 

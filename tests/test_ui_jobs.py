@@ -500,7 +500,7 @@ def test_resume_argv_needs_an_absolute_dir(run):
     (1, {"fail_on": True}, "finished; a verdict hit the --fail-on level (exit 1)"),
     (1, {}, "failed with an error, see the scan output (exit 1)"),
     (2, {}, "refused: usage error, see the scan output (exit 2)"),
-    (3, {}, "incomplete: some Orion-LM batches were not judged (exit 3)"),
+    (3, {}, "incomplete: part of the scan failed (PARTIAL or FAILED, see run.json; exit 3)"),
     (-2, {"stop_count": 1}, "stopped (interrupted)"),
     (-2, {}, "interrupted (SIGINT)"),
     (130, {"stop_count": 1}, "stopped (interrupted)"),
@@ -968,7 +968,7 @@ def test_a_real_child_end_to_end(tmp_path):
     assert job.wait(30)
     pub = job.public(lambda p: "s-real~20261029T000000Z" if p == run else None)
     assert (pub["state"], pub["returncode"], pub["run_id"]) == ("exited", 3, "s-real~20261029T000000Z")
-    assert pub["exit_note"] == "incomplete: some Orion-LM batches were not judged (exit 3)"
+    assert pub["exit_note"] == "incomplete: part of the scan failed (PARTIAL or FAILED, see run.json; exit 3)"
     lines, nxt = job.output()
     assert nxt == len(lines) == 9
     assert lines[:2] == ["warming up", "scan_id: s-real"]

@@ -609,6 +609,18 @@ FLOWS_TO 217 (NodeGoat) and 1075 (PyGoat), default `orion scan` output unchanged
   `verdicts.jsonl` appended per verdict (`verify_all(on_verdict=...)`), then `verdicts.json` +
   `report.txt`. `orion scan --resume <run_dir>` re-verifies only missing/ERROR leads (no
   rediscovery); `--fail-on confirm|inconclusive` sets a CI exit code.
+- **Run states (2026-12-20, `orion/runstatus.py`):** every scan ends COMPLETE / PARTIAL / FAILED /
+  CANCELLED, written to `<run_dir>/run.json`, the SARIF (`invocations[0].executionSuccessful` +
+  `toolExecutionNotifications`, `properties.runStatus`) and the first line of report.txt. A failed
+  discovery shape (recorded in leads.json `discovery`, so a resume stays PARTIAL) or an ERROR verdict
+  makes a run PARTIAL; every shape failing or every verdict ERROR makes it FAILED. Exit: a `--fail-on`
+  hit is 1, else an incomplete run is 3 (`--allow-partial` accepts PARTIAL, except under
+  `--fail-on inconclusive`). `--json` / verdicts.json stay a plain verdict list (eval and the UI parse it).
+- **Verdict log + source identity (2026-12-20):** `_append_verdict` repairs a torn last JSONL record
+  (newline added if it parses, else cut) and fsyncs. `scan_id_for` adds `|dirty:<digest>` when the
+  working tree has uncommitted changes (tracked diff + untracked non-ignored files; `cpg.bin` and
+  `.orion/` excluded), so a clean tree keeps the old id. leads.json records `source` {commit, dirty};
+  `--resume` refuses a checkout whose commit or local edits differ.
 - **Findings are structured** (2026-09-25): leads and verdicts carry optional `file`/`line_start`/
   `line_end`/`function`/`cwe` (+ verdict `severity`), named like `eval/arms/findings.schema.json`.
   `contracts.clean_location` validates every agent-supplied value and DROPS junk rather than guessing.
