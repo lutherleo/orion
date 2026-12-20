@@ -49,7 +49,7 @@ def test_build_writes_examples_ledger_and_resumes(needs_tree_sitter, tmp_path, h
     rows = _lines(tmp_path / "out.jsonl")
     assert {r["label"] for r in rows} >= {"vulnerable", "patched"} and all(r["split"] == "train" for r in rows)
     led = _lines(tmp_path / "led.jsonl")
-    assert [l["status"] for l in led] == ["ok", "snapshot_failed"] and led[0]["seconds_network"] > 0
+    assert [l["status"] for l in led] == ["ok", "snapshot_failed"] and led[0]["seconds_network"] > 0, led
     assert led[0]["bytes_clone"] > 0 and led[0]["bytes_delta"] == led[0]["bytes_clone"] and led[0]["seconds_index"] is not None and led[0]["n_examples"] == len(rows)
     assert led[0]["n_files"] == 1 and led[1]["bytes_clone"] is None and led[1]["bytes_delta"] is None and led[1]["reason"]
     assert not any((tmp_path / "w").iterdir())          # snapshots deleted
@@ -69,7 +69,7 @@ def test_one_snapshot_serves_all_pairs_of_a_repo_and_missing_fix_is_recorded(nee
     t = _run(pairs, {p["id"]: "train" for p in pairs}, tmp_path, fetch=fetch)
     assert len(calls) == 1
     led = {l["id"]: l for l in _lines(tmp_path / "led.jsonl")}
-    assert led["A"]["status"] == led["B"]["status"] == "ok" and led["C"]["status"] == "commit_missing"
+    assert led["A"]["status"] == led["B"]["status"] == "ok" and led["C"]["status"] == "commit_missing", led
     assert led["B"]["seconds_network"] > 0 and led["B"]["bytes_clone"] >= led["A"]["bytes_clone"] and led["B"]["bytes_delta"] == led["B"]["bytes_clone"] - led["A"]["bytes_clone"] and t["status"] == {"ok": 2, "commit_missing": 1}
 
 
